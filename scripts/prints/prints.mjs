@@ -97,9 +97,15 @@ function funcao(nome, corpo, perfil) {
       const donors = Object.values(mapa).map((x) => {
         const p = D.perfis.find((p) => p.user_email === x.email) ?? {};
         contacts[x.email] = { telefone: p.telefone ?? null, cpf: null };
-        return { ...x, estado: p.estado, cidade: p.cidade, data_nascimento: p.data_nascimento, telefone: p.telefone, cpf: null, nivel_educacao: p.nivel_educacao };
+        return { ...x, estado: p.estado, cidade: p.cidade, data_nascimento: p.data_nascimento, telefone: p.telefone, cpf: null, nivel_educacao: p.nivel_educacao, declared_fields: ['estado', 'cidade', 'data_nascimento', 'telefone'] };
       });
-      return { donors, contacts, totalDonations: D.doacoes.length };
+      // Cada doação de cada doador (d = posição em donors), como a função devolve para a tela Doadores da ONG
+      const posicao = new Map(donors.map((x, i) => [x.email, i]));
+      const tipo = (d) => (d.donation_type === 'recurring' ? 'recurring' : d.is_tax_incentivized ? 'incentivized'
+        : D.causas.find((c) => c.id === d.cause_id)?.cause_type === 'event' ? 'event' : d.cause_id ? 'cause' : 'institutional');
+      const entries = D.doacoes.map((d) => ({ d: posicao.get(d.user_email), at: d.created_date, amount: d.amount, cause_id: d.cause_id || null, kind: tipo(d) }));
+      const causes = D.causas.map((c) => ({ id: c.id, title: c.title, category: c.category, type: c.cause_type }));
+      return { donors, contacts, totalDonations: D.doacoes.length, entries, causes };
     }
     case 'scanBenefitQRCode': {
       const q = D.resgates[0];
