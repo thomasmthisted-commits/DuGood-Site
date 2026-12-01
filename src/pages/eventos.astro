@@ -58,8 +58,26 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
   <section class="secao secao--nevoa" id="como-funciona">
     <div class="conteiner">
       <div class="cabeca-secao" data-r>
+        <span class="rotulo">{c.modelos.rotulo}</span>
+        <h2>{c.modelos.titulo}</h2>
+        <p class="lead">{c.modelos.lead}</p>
+      </div>
+      <div class="modelos" data-r>
+        {
+          c.modelos.itens.map((m, n) => (
+            <article class:list={['modelo', { 'modelo--destaque': n === 1 }]}>
+              <span class="modelo__rotulo">{m.rotulo}</span>
+              <h3>{m.titulo}</h3>
+              <p>{m.texto}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="modelos__nota" data-r>{c.modelos.nota}</p>
+
+      <div class="cabeca-secao passos__cabeca" data-r>
         <span class="rotulo">{c.passos.rotulo}</span>
-        <h2>{c.passos.titulo}</h2>
+        <h3 class="passos__titulo">{c.passos.titulo}</h3>
         <p class="lead">{c.passos.lead}</p>
       </div>
       <ol class="passos" data-r>
@@ -111,6 +129,50 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
 </Base>
 
 <style>
+  .modelos {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .modelo {
+    background: var(--branco);
+    border-radius: var(--raio);
+    padding: 28px;
+    box-shadow: var(--sombra);
+  }
+  .modelo--destaque {
+    background: var(--verde-claro);
+    box-shadow: none;
+  }
+  .modelo__rotulo {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--verde-texto);
+    margin-bottom: 10px;
+  }
+  .modelo h3 {
+    font-size: 1.3rem;
+    margin: 0 0 8px;
+  }
+  .modelo p {
+    color: var(--tinta-suave);
+    margin: 0;
+  }
+  .modelos__nota {
+    max-width: 760px;
+    margin: 20px 0 0;
+    color: var(--tinta-suave);
+    font-size: 0.95rem;
+  }
+  .passos__cabeca {
+    margin-top: clamp(48px, 7vw, 72px);
+  }
+  .passos__titulo {
+    font-size: clamp(1.4rem, 2.6vw, 1.8rem);
+  }
   .escala {
     list-style: none;
     padding: 0;

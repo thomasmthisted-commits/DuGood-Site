@@ -39,6 +39,7 @@ ${Object.entries(categoriasBlog)
 - A DuGood é uma plataforma de tecnologia para doações, não uma ONG.
 - Como regra, a doação vai direto para a conta da ONG no provedor de pagamento (Stripe); a DuGood não recebe nem guarda os valores.
 - Taxa zero para ONGs: a DuGood não cobra taxa sobre as doações às causas, as doações mensais e as inscrições de eventos, e as ferramentas do painel (CRM de captação, gestão de doadores, gestão financeira) são gratuitas. Incidem só as tarifas do meio de pagamento (Stripe), que o doador pode cobrir. Nos projetos incentivados, a remuneração da DuGood é combinada com cada ONG em contrato.
+- Eventos: com 100% das inscrições para a ONG, a DuGood não cobra comissão. Na venda em nome do organizador (uma parte de cada ingresso para até cinco ONGs), a DuGood cobra do organizador uma taxa de administração combinada com ele, que nunca sai da parte das ONGs nem da doação extra.
 - Empresas parceiras não pagam nada para estar na DuGood, publicar benefícios ou aparecer como apoiadoras.
 - Quem doa paga só o valor escolhido.
 - No app, cada R$ 1 doado vale 1 ponto; os níveis são Bronze, Prata, Ouro e Platina, e liberam benefícios de marcas parceiras.

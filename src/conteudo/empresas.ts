@@ -242,7 +242,7 @@ export const outras: Secao & { itens: (ItemIcone & { interesse?: string })[] } =
   rotulo: 'Outras formas de participar',
   titulo: 'Cada empresa apoia do jeito que faz mais sentido.',
   itens: [
-    { icone: 'calendario', titulo: 'Eventos sociais', texto: 'Patrocine corridas, torneios e jantares beneficentes, ou valide os ingressos no seu espaço. A arrecadação vai 100% para a ONG.', href: '/eventos' },
+    { icone: 'calendario', titulo: 'Eventos sociais', texto: 'Patrocine corridas, torneios e jantares beneficentes, ou valide os ingressos no seu espaço. A arrecadação vai para ONGs da plataforma.', href: '/eventos' },
     { icone: 'codigo', titulo: 'Doação dentro do seu produto', texto: 'Pela API da DuGood, seu app, site ou checkout cria doações para ONGs aprovadas e recebe a confirmação automaticamente.', interesse: 'api' },
     { icone: 'coracao', titulo: 'Apoio direto a uma ONG', texto: 'Escolha uma ONG ou causa da plataforma e acompanhe o impacto pelas atualizações que ela envia a quem doa.' },
   ],
