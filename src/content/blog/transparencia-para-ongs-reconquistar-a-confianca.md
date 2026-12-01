@@ -1,5 +1,6 @@
 ---
 titulo: 'Transparência na prática: como a ONG reconquista a confiança de quem doa'
+tituloSeo: 'Transparência: como a ONG reconquista a confiança'
 descricao: 'Guia completo de transparência para ONGs: o que mostrar antes, durante e depois da doação, com rotina de prestação de contas e indicadores.'
 resumo: 'Com só 30% dos brasileiros achando que a maioria das ONGs é confiável, transparência deixou de ser obrigação burocrática e virou estratégia de captação. Este guia organiza o que a ONG deve mostrar antes, durante e depois da doação, com uma rotina mensal de prestação de contas, os documentos que precisam estar à mão e os indicadores para acompanhar.'
 categoria: para-ongs

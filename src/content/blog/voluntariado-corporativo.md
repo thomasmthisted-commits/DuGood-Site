@@ -1,5 +1,6 @@
 ---
 titulo: 'Voluntariado corporativo: como estruturar um programa que funciona'
+tituloSeo: 'Voluntariado corporativo: como montar um programa'
 descricao: 'Do diagnóstico à medição de resultados: como montar um programa de voluntariado na empresa, com termo de adesão, formatos de ação e parceria com ONGs.'
 resumo: 'Um programa de voluntariado corporativo funciona quando nasce de uma causa alinhada à empresa e às pessoas, tem formatos variados de participação, parceria com organizações sociais sérias e indicadores simples de resultado. No Brasil, a Lei 9.608/1998 define o serviço voluntário e prevê o termo de adesão entre a organização e o voluntário.'
 categoria: impacto-social

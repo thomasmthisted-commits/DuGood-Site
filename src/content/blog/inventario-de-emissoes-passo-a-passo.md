@@ -1,5 +1,6 @@
 ---
 titulo: 'Inventário de emissões de gases de efeito estufa: guia passo a passo'
+tituloSeo: 'Inventário de emissões de GEE: guia passo a passo'
 descricao: 'Escopos 1, 2 e 3, coleta de dados, fatores de emissão, verificação e o mercado de carbono regulado (SBCE): o guia para o primeiro inventário.'
 resumo: 'O inventário de emissões mede, em toneladas de CO₂ equivalente, os gases de efeito estufa que a empresa emite direta e indiretamente, organizados em escopos 1, 2 e 3 pela metodologia do GHG Protocol. No Brasil, o Programa Brasileiro GHG Protocol, da FGV, oferece ferramenta e registro público, e a Lei 15.042/2024 criou o mercado de carbono regulado (SBCE), que vai exigir relato de quem emite mais de 10 mil tCO₂e por ano.'
 categoria: sustentabilidade

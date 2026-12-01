@@ -30,14 +30,18 @@ interface Props {
 const { pagina, imagem, indexar = true, dados: extras = [] } = Astro.props;
 const titulo = pagina?.titulo ?? Astro.props.titulo ?? dugood.nome;
 const descricao = pagina?.descricao ?? Astro.props.descricao ?? dugood.descricao;
-const tituloCompleto = titulo.includes(dugood.nome) ? titulo : `${titulo} | ${dugood.nome}`;
+// " | DuGood" só quando cabe: o Google corta o título perto de 60 caracteres (e já mostra o nome do site)
+const comMarca = `${titulo} | ${dugood.nome}`;
+const tituloCompleto = titulo.includes(dugood.nome) || comMarca.length > 60 ? titulo : comMarca;
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/', Astro.site);
 const og = await getImage({ src: imagem ?? ogPadrao, width: 1200, height: 630, format: 'png' });
 const ogUrl = new URL(og.src, Astro.site).href;
 const markdown = pagina && new URL(pagina.rota === '/' ? '/index.md' : `${pagina.rota}.md`, Astro.site).pathname;
 // Sem data própria, vale a do build: as páginas saem do mesmo conteúdo, publicado junto
 const atualizado = (Astro.props.atualizado ?? new Date()).toISOString();
-const dados = pagina ? grafo(pagina, Astro.site, ogUrl, atualizado, extras) : { '@context': 'https://schema.org', ...organizacao(Astro.site) };
+// Artigos: o Google pede image no BlogPosting; vale a mesma imagem de compartilhamento da página
+const extrasComImagem = extras.map((n) => ((n as { '@type'?: string })['@type'] === 'BlogPosting' ? { image: ogUrl, ...n } : n));
+const dados = pagina ? grafo(pagina, Astro.site, ogUrl, atualizado, extrasComImagem) : { '@context': 'https://schema.org', ...organizacao(Astro.site) };
 ---
 
 <!doctype html>

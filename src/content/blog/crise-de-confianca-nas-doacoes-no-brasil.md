@@ -1,5 +1,6 @@
 ---
 titulo: 'Crise de confiança nas doações: o que os números dizem sobre o Brasil'
+tituloSeo: 'Crise de confiança nas doações no Brasil: os números'
 descricao: 'O brasileiro doa mais dinheiro, mas confia menos nas ONGs. Os principais números da Pesquisa Doação Brasil 2024 e de rankings internacionais.'
 resumo: 'Em 2024, 78% dos brasileiros fizeram alguma doação e as doações a organizações somaram R$ 24,3 bilhões, segundo a Pesquisa Doação Brasil (IDIS). Ao mesmo tempo, só 30% acham que a maioria das ONGs é confiável, e a falta de confiança virou o principal motivo citado por quem não doa. O doador continua generoso, mas ficou mais exigente.'
 categoria: para-ongs

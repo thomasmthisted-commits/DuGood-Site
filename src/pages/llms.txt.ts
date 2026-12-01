@@ -28,7 +28,7 @@ ${Object.entries(categoriasBlog)
   .map(([id, c]) => {
     const lista = artigos.filter((a) => a.data.categoria === id);
     return lista.length
-      ? `### ${c.nome}\n\n${lista.map((a) => `- [${a.data.titulo}](${md(`/blog/${a.id}`)}) (${niveisBlog[a.data.nivel].nome}): ${a.data.resumo}`).join('\n')}`
+      ? `### ${c.nome}\n\n- [Trilha completa: ${c.nome}](${md(`/blog/categoria/${id}`)}): ${c.descricao}\n${lista.map((a) => `- [${a.data.titulo}](${md(`/blog/${a.id}`)}) (${niveisBlog[a.data.nivel].nome}): ${a.data.resumo}`).join('\n')}`
       : '';
   })
   .filter(Boolean)

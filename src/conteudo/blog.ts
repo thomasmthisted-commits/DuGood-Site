@@ -37,7 +37,7 @@ export const paginaCategoria = (categoria: CategoriaBlog): Pagina => ({
 export const paginaPost = (post: Post): Pagina => ({
   rota: `/blog/${post.id}`,
   nome: post.data.titulo,
-  titulo: post.data.titulo,
+  titulo: post.data.tituloSeo ?? post.data.titulo,
   descricao: post.data.descricao,
   resumo: post.data.resumo,
   perguntas: post.data.perguntas,
@@ -59,6 +59,16 @@ export async function markdown(site: URL | undefined) {
       const daCategoria = todos.filter((p) => p.data.categoria === id).sort(porNivel);
       return daCategoria.length ? secao(c.nome, c.descricao, daCategoria.map((p) => linhaDoPost(p, site)).join('\n')) : undefined;
     }),
+  );
+}
+
+/** Versão Markdown de uma categoria: a trilha do tema, do básico ao avançado */
+export async function markdownCategoria(categoria: CategoriaBlog, site: URL | undefined) {
+  const daCategoria = (await posts()).filter((p) => p.data.categoria === categoria).sort(porNivel);
+  return juntar(
+    cabecalho(paginaCategoria(categoria), site),
+    secao('Artigos, do básico ao avançado', daCategoria.map((p) => linhaDoPost(p, site)).join('\n')),
+    `Todos os temas: ${new URL('/blog.md', site).href}`,
   );
 }
 

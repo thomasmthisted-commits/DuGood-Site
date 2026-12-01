@@ -1,5 +1,6 @@
 ---
 titulo: 'Empresa B, GPTW e Empresa Amiga da Criança: selos de impacto social'
+tituloSeo: 'Empresa B, GPTW e Amiga da Criança: selos de impacto'
 descricao: 'Como funcionam os principais selos de impacto social e ambiental para empresas no Brasil, incluindo as novas regras da certificação B Corp em 2026.'
 resumo: 'Selos como a certificação B Corp (Empresa B), o GPTW e o Selo Empresa Amiga da Criança reconhecem práticas sociais e ambientais das empresas, cada um com foco e processo próprios. Em 2026, a certificação B Corp passou a exigir requisitos mínimos em vários temas de impacto, no lugar da pontuação mínima de 80 pontos.'
 categoria: certificacoes

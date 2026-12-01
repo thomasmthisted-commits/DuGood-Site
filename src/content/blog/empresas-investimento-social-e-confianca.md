@@ -1,5 +1,6 @@
 ---
 titulo: 'Mesmo com desconfiança, empresas investem mais no social: o que isso significa'
+tituloSeo: 'Empresas investem mais no social, mesmo com desconfiança'
 descricao: 'O investimento social de empresas chegou a R$ 6,2 bilhões em 2024. Por que a confiança nas empresas faz delas uma ponte entre o doador e as ONGs.'
 resumo: 'Enquanto a confiança nas ONGs está em baixa, o investimento social corporativo cresceu 19,4% em 2024 e passou de R$ 6,2 bilhões, segundo o BISC 2025. Como as empresas são a instituição em que o brasileiro mais confia, segundo o Edelman Trust Barometer 2026, elas podem ser uma ponte de confiança entre quem quer ajudar e as organizações sociais, desde que façam escolhas criteriosas e transparentes.'
 categoria: impacto-social

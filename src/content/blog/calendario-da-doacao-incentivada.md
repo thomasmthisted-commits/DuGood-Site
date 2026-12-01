@@ -1,5 +1,6 @@
 ---
 titulo: 'Calendário da doação incentivada: o que fazer em cada época do ano'
+tituloSeo: 'Calendário da doação incentivada: o que fazer no ano'
 descricao: 'Do planejamento no começo do ano ao aporte até 31 de dezembro: um calendário simples para empresas e pessoas físicas não perderem o prazo da doação incentivada.'
 resumo: 'A doação incentivada funciona melhor quando é planejada ao longo do ano. Para empresas do lucro real, o aporte precisa ser feito dentro do período de apuração do imposto (em geral, até 31 de dezembro); para pessoas físicas, a maioria das doações também vence em dezembro, e algumas podem ser feitas na própria declaração.'
 categoria: incentivo-fiscal

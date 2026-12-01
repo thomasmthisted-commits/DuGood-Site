@@ -268,6 +268,22 @@ const enderecoMarkdown = (pathname) => {
 };
 
 /** O endereço de preview (workers.dev) fica fora do Google, para não concorrer com o domínio */
+// /empresas/ → /empresas, /empresas.html → /empresas, /index.html → / (null: o endereço já é o certo)
+const enderecoLimpo = (pathname) => {
+  if (pathname !== '/' && pathname.endsWith('/')) return pathname.replace(/\/+$/, '') || '/';
+  if (pathname.endsWith('.html')) return pathname.replace(/(\/index)?\.html$/, '') || '/';
+  return null;
+};
+
+// Texto do site (.md, llms.txt, robots.txt) sempre com charset: sem ele, leitores e agentes de IA podem trocar os acentos
+const comCharset = (r) => {
+  const tipo = r.headers.get('content-type') ?? '';
+  if (!/^text\/(markdown|plain)/.test(tipo) || /charset/i.test(tipo)) return r;
+  const resposta = new Response(r.body, r);
+  resposta.headers.set('content-type', `${tipo.split(';')[0]}; charset=utf-8`);
+  return resposta;
+};
+
 // /empresas.md → /empresas, /index.md → / (as versões em Markdown das páginas)
 const paginaDoMarkdown = (pathname) => {
   if (!pathname.endsWith('.md')) return null;
@@ -307,6 +323,13 @@ export default {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.href, 301);
     }
+    // Um endereço só por página, com redirecionamento permanente (301): /empresas/ e /empresas.html viram
+    // /empresas, /index.html vira / (os arquivos estáticos fariam um 307, temporário, que o Google não consolida)
+    const limpo = ['GET', 'HEAD'].includes(request.method) && enderecoLimpo(url.pathname);
+    if (limpo) {
+      url.pathname = limpo;
+      return Response.redirect(url.href, 301);
+    }
     // Quem procura o sitemap no endereço mais comum recebe o índice gerado pelo Astro
     if (url.pathname === '/sitemap.xml') return env.ASSETS.fetch(new Request(new URL('/sitemap-index.xml', url), request));
     if (url.pathname === '/api/contato') return contato(request, env);
@@ -342,11 +365,11 @@ export default {
     }
     const pagina = paginaDoMarkdown(url.pathname);
     if (pagina && r.ok) {
-      const resposta = new Response(r.body, r);
+      const resposta = comCharset(new Response(r.body, r));
       resposta.headers.set('link', `<${new URL(pagina, url).href}>; rel="canonical"`);
       return semIndiceNoPreview(resposta, url);
     }
-    if (!md || !(r.headers.get('content-type') ?? '').includes('text/html') || !r.ok) return semIndiceNoPreview(r, url);
+    if (!md || !(r.headers.get('content-type') ?? '').includes('text/html') || !r.ok) return semIndiceNoPreview(comCharset(r), url);
     const resposta = new Response(r.body, r);
     resposta.headers.set('link', `<${md}>; rel="alternate"; type="text/markdown"`);
     resposta.headers.append('vary', 'Accept');

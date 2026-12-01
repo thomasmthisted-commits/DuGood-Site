@@ -10,6 +10,8 @@ const blog = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/blog' }),
   schema: z.object({
     titulo: z.string().max(90),
+    /** Título curto só para o Google e a aba do navegador (até 60 caracteres), quando o título passa disso */
+    tituloSeo: z.string().max(60).optional(),
     /** meta description: até ~160 caracteres */
     descricao: z.string().max(170),
     /** Resumo factual de 2 a 3 frases: abre o artigo, o .md e o llms.txt */

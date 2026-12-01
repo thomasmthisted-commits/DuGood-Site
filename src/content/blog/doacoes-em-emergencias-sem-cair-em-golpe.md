@@ -1,5 +1,6 @@
 ---
 titulo: 'Doações em emergências: o pico de 2024 e como doar sem cair em golpe'
+tituloSeo: 'Doações em emergências: como doar sem cair em golpe'
 descricao: 'Metade dos brasileiros doou em emergências em 2024. Como a empresa e o colaborador podem ajudar em tragédias com segurança e sem esquecer as causas do dia a dia.'
 resumo: 'Em 2024, metade da população doou para emergências, e as situações emergenciais foram de 13% para 30% das menções sobre o destino das doações, segundo a Pesquisa Doação Brasil. Junto com a solidariedade vêm os golpes, como chaves Pix e perfis falsos. Conferir o destinatário, usar canais oficiais e apoiar organizações já conhecidas protege quem doa.'
 categoria: impacto-social
