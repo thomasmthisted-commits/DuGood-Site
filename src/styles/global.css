@@ -15,6 +15,8 @@
   --verde-escuro: #1b571b;
   --verde: #09a673;
   --verde-hover: #078a5f;
+  /* O verde vivo em texto pequeno (rótulos): mais escuro, com contraste de 4,5:1 ou mais nos fundos claros */
+  --verde-texto: #067a55;
   --verde-claro: #e6f6ee;
   --verde-claro-2: #d2efe0;
   /* Verde oficial do WhatsApp, só no botão de WhatsApp */
@@ -131,7 +133,7 @@ p {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--verde);
+  color: var(--verde-texto);
   margin-bottom: 14px;
 }
 
