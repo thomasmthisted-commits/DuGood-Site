@@ -14,7 +14,8 @@
 // sem ela, só das causas ativas do app (BASE44_CAUSAS_URL, públicas).
 //
 // Páginas: quem pede Accept: text/markdown (agentes de IA) recebe a versão .md; as respostas HTML
-// levam o cabeçalho Link apontando para ela.
+// levam o cabeçalho Link apontando para ela, e o .md aberto direto leva o canonical da página HTML
+// (para o Google, o .md é cópia da página, nunca um resultado à parte).
 
 import { cnpjValido } from './scripts/cnpj.ts';
 import { areas, classificar, contem, normalizar, unir } from './conteudo/diagnostico.ts';
@@ -267,6 +268,12 @@ const enderecoMarkdown = (pathname) => {
 };
 
 /** O endereço de preview (workers.dev) fica fora do Google, para não concorrer com o domínio */
+// /empresas.md → /empresas, /index.md → / (as versões em Markdown das páginas)
+const paginaDoMarkdown = (pathname) => {
+  if (!pathname.endsWith('.md')) return null;
+  return pathname === '/index.md' ? '/' : pathname.slice(0, -3);
+};
+
 const semIndiceNoPreview = (r, url) => {
   if (!url.hostname.endsWith('.workers.dev')) return r;
   const resposta = new Response(r.body, r);
@@ -332,6 +339,12 @@ export default {
       const resposta = new Response(r.body, r);
       resposta.headers.set('cache-control', 'public, max-age=31536000, immutable');
       return resposta;
+    }
+    const pagina = paginaDoMarkdown(url.pathname);
+    if (pagina && r.ok) {
+      const resposta = new Response(r.body, r);
+      resposta.headers.set('link', `<${new URL(pagina, url).href}>; rel="canonical"`);
+      return semIndiceNoPreview(resposta, url);
     }
     if (!md || !(r.headers.get('content-type') ?? '').includes('text/html') || !r.ok) return semIndiceNoPreview(r, url);
     const resposta = new Response(r.body, r);

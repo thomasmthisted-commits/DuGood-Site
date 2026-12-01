@@ -105,7 +105,8 @@ export async function filme(site: URL | undefined) {
     description: dadosFilme.descricao,
     thumbnailUrl: new URL(imagem.src, site).href,
     contentUrl: new URL(dadosFilme.arquivo, site).href,
-    uploadDate: dadosFilme.publicado,
+    // O Google pede data e hora com fuso (só a data vira "uploadDate inválido" no Search Console)
+    uploadDate: `${dadosFilme.publicado}T12:00:00-03:00`,
     duration: dadosFilme.duracao,
     inLanguage: 'pt-BR',
     publisher: { '@id': id(site, 'organizacao') },
