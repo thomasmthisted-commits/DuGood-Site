@@ -129,6 +129,20 @@ export const perfis = nomes.map((nome, i) => ({
   data_nascimento: `${1975 + ((i * 3) % 28)}-0${(i % 9) + 1}-15`, nivel_educacao: educacao[i % 5], data_consent_accepted: true,
 }));
 
+// Histórico importado de um CRM antigo (planilha): só aparece na tela Doadores da ONG, junto com as doações do app
+const nomesHistorico = [
+  'Adriana Pires', 'Benedito Araújo', 'Cecília Monteiro', 'Davi Correia', 'Elaine Batista', 'Fábio Santana', 'Glória Pacheco',
+  'Hugo Tavares', 'Irene Lopes', 'Jorge Amaral', 'Kátia Siqueira', 'Leandro Fontes', 'Mirela Campos', 'Nelson Brito', 'Olívia Rezende',
+];
+const lugaresHistorico = [['SP', 'São Paulo'], ['SP', 'Santo André'], ['RJ', 'Niterói'], ['MG', 'Juiz de Fora'], ['SP', 'São Paulo'], ['BA', 'Salvador'], ['SC', 'Joinville'], ['SP', 'Sorocaba']];
+export const historico = nomesHistorico.flatMap((nome, i) => Array.from({ length: 1 + (i % 3) }, (_, k) => ({
+  id: `h${i}-${k}`, organization_id: 'org1', import_batch_id: 'imp1', import_file_name: 'doadores-crm-antigo.csv',
+  donor_name: nome, donor_email: email(nome), donor_phone: `(11) 9${7000 + i}-${2000 + i}`,
+  estado: lugaresHistorico[i % 8][0], cidade: lugaresHistorico[i % 8][1], data_nascimento: `${1968 + ((i * 5) % 30)}-0${(i % 9) + 1}-10`,
+  nivel_educacao: educacao[(i + 2) % 5], amount: [50, 100, 30, 200, 80, 150][(i + k) % 6],
+  donation_date: dia(380 + i * 21 + k * 75).slice(0, 10), campaign: 'Campanha de Natal',
+})));
+
 export const usuarios = nomes.map((nome, i) => ({ id: `u${i + 10}`, email: email(nome), full_name: nome, role: 'user', user_type: 'donor' }));
 
 export const loja = {

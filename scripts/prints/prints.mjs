@@ -32,7 +32,7 @@ const tabelas = {
   DonationQRCode: D.ingressos,
   EventOrganizer: [D.organizador],
   EventRegistration: [],
-  ImportedDonation: [],
+  ImportedDonation: D.historico,
   DonorNote: [],
   CauseUpdate: [],
   OrgMonthlyReport: [],
