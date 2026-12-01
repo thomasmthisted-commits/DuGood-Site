@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import * as D from './dados.mjs';
 import { gerarCameras } from './camera.mjs';
+import { emailIngresso } from './email.mjs';
 const require = createRequire(process.env.PLAYWRIGHT_DIR ?? import.meta.url);
 const { chromium } = require('playwright');
 
@@ -22,7 +23,7 @@ const APP = process.env.APP_URL ?? 'http://127.0.0.1:5173';
 const SAIDA = process.env.SAIDA ?? new URL('../../src/assets/prints/', import.meta.url).pathname;
 const tabelas = {
   Organization: [D.org],
-  Cause: [...D.causas, D.eventosOrganizador[1]],
+  Cause: [...D.causas, D.eventosOrganizador[1], D.rascunhoOrganizador],
   Donation: D.doacoes,
   UserProfile: D.perfis,
   User: [...D.usuarios, ...Object.values(D.pessoas)],
@@ -81,9 +82,35 @@ function funcao(nome, corpo, perfil) {
       }));
       return { totalBenefits: D.beneficios.length, totalActivations: users.length, uniqueUsers: users.length, users };
     }
-    case 'organizerEvents':
-      if (corpo?.action === 'list' || !corpo?.action) return { events: D.eventosOrganizador, causes: D.eventosOrganizador, organizations: [{ id: 'org1', name: D.org.name }, { id: 'org2', name: 'Associação Exemplo de Saúde' }] };
-      if (corpo.action === 'list_organizations') return { organizations: [{ id: 'org1', name: D.org.name }, { id: 'org2', name: 'Associação Exemplo de Saúde' }] };
+    case 'organizerEvents': {
+      const ongs = [
+        { id: 'org1', name: D.org.name, logo_url: D.org.logo_url, category: D.org.category, description: D.org.description, city: 'São Paulo/SP' },
+        { id: 'org2', name: 'Associação Exemplo de Saúde', logo_url: D.org.logo_url, category: 'health', description: 'Apoio a pacientes e famílias durante o tratamento.', city: 'Santos/SP' },
+      ];
+      if (corpo?.action === 'list' || !corpo?.action) return { events: D.eventosOrganizador, causes: D.eventosOrganizador, organizations: ongs };
+      if (corpo.action === 'list_organizations') return { organizations: ongs };
+      // Vendas do evento (abas Estatísticas e Configurações): só o valor e os itens de cada compra
+      if (corpo.action === 'sales_data') return { donations: D.doacoes.filter((d) => d.cause_id === corpo.data?.cause_id) };
+      return { success: true };
+    }
+    case 'accountAccess':
+      return corpo?.action === 'me' ? { member: { role: 'admin', permissions: {} } } : {};
+    case 'organizerStripeAccount':
+      // Conta Stripe do organizador pronta (a taxa da DuGood fica de fora dos prints: ela é combinada com cada organizador)
+      return { connected: true, charges_enabled: true, payouts_enabled: true, details_submitted: true, business_type: 'company', platform_fee_percent: 0 };
+    case 'eventStaff':
+      return D.staff;
+    case 'sendCauseUpdate':
+      if (corpo?.action === 'recipients') {
+        const doEvento = D.doacoes.filter((d) => d.cause_id === corpo.cause_id);
+        return {
+          opted_out_count: 0,
+          recipients: doEvento.map((d, i) => ({
+            email: d.user_email, name: d.donor_name, kinds: ['buyer'], has_app: i % 3 !== 0, validated: i % 3 === 0,
+            teams: d.team_name ? [d.team_name] : [], tickets: (d.event_items || []).filter((it) => it.kind === 'ticket').map((it) => it.name), companies: i % 4 === 0 ? ['Empresa Exemplo'] : [],
+          })),
+        };
+      }
       return { success: true };
     case 'getOrgDonorInsights': {
       const mapa = {};
@@ -126,6 +153,13 @@ function funcao(nome, corpo, perfil) {
     case 'claimGuestDonations':
       return { claimed: 0 };
     case 'getPublicDonationStats':
+      // Ingressos à venda no modal de inscrição: o lote aberto de cada ingresso e o estoque da camiseta
+      if (corpo?.action === 'event_availability') {
+        return {
+          remaining: { cam: 58 },
+          lots: { k5: [{ id: 'l1', name: '1º lote', price: 50, left: 92 }, { id: 'l2', name: '2º lote', price: 70, left: 150 }, { id: 'l3', name: '3º lote', price: 90 }] },
+        };
+      }
       return { total: 48750 };
     default:
       return null;
@@ -135,7 +169,12 @@ function funcao(nome, corpo, perfil) {
 const filtro = process.argv[2] ?? '';
 const jobs = JSON.parse(readFileSync(new URL('./trabalhos.json', import.meta.url))).filter((j) => j.nome.startsWith(filtro));
 await gerarCameras();
-const navegador = { executablePath: process.env.CHROMIUM_PATH || undefined };
+// Navegador em português: datas e números dos campos no formato brasileiro
+const navegador = {
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--lang=pt-BR'],
+  env: { ...process.env, LANG: 'pt_BR.UTF-8', LANGUAGE: 'pt_BR' },
+};
 const semCamera = await chromium.launch(navegador);
 
 for (const job of jobs) {
@@ -144,13 +183,16 @@ for (const job of jobs) {
   const b = job.camera
     ? await chromium.launch({
         ...navegador,
-        args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${video}`],
+        args: [...navegador.args, '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${video}`],
       })
     : semCamera;
+  // "tela": "celular" tira o print no tamanho de um celular (moldura de telefone no site); sem ela, a tela do painel
+  const tela = job.tela === 'celular'
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1.4 };
   const ctx = await b.newContext({
     permissions: job.camera ? ['camera'] : [],
-    viewport: { width: 1200, height: 800 },
-    deviceScaleFactor: 1.4,
+    ...tela,
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
   });
@@ -163,6 +205,8 @@ for (const job of jobs) {
     localStorage.setItem('theme', 'light');
   }, telas);
   const faltando = new Set();
+  await ctx.route((u) => u.hostname === 'imagens.exemplo', (route) =>
+    route.fulfill({ path: new URL(`./imagens${new URL(route.request().url()).pathname}`, import.meta.url).pathname }));
   await ctx.route((u) => u.pathname.startsWith('/api/'), async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -199,13 +243,41 @@ for (const job of jobs) {
   const p = await ctx.newPage();
   const erros = [];
   p.on('pageerror', (e) => erros.push(String(e).slice(0, 200)));
-  await p.goto(`${APP}${job.url}${job.url.includes('?') ? '&' : '?'}access_token=demo`, { waitUntil: 'networkidle' });
+  // "email": o e-mail do ingresso como o participante recebe (email.mjs), sem abrir o app
+  if (job.email) await p.setContent(await emailIngresso(D.causas[2], { nome: 'Julia Martins', codigo: 'TICKET-DEMO-15' }), { waitUntil: 'networkidle' });
+  else await p.goto(`${APP}${job.url}${job.url.includes('?') ? '&' : '?'}access_token=demo`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(1500);
   for (const passo of job.passos ?? []) {
     if (passo.clicar) await p.getByText(passo.clicar, { exact: passo.exato ?? false }).first().click();
     if (passo.botao) await p.getByRole('button', { name: new RegExp(passo.botao, 'i') }).first().click();
     if (passo.seletor) await p.locator(passo.seletor).first().click();
     if (passo.rolar) await p.mouse.wheel(0, passo.rolar);
+    if (passo.ver) {
+      await p.getByText(passo.ver, { exact: true }).first().evaluate((el, folga) => {
+        el.scrollIntoView({ block: 'start' });
+        // o painel rola dentro de um contêiner: devolve a folga para o título não colar no topo
+        let pai = el.parentElement;
+        while (pai && pai.scrollHeight <= pai.clientHeight) pai = pai.parentElement;
+        (pai ?? document.scrollingElement).scrollBy(0, -folga);
+      }, passo.folga ?? 24);
+    }
+    if (passo.verSeletor) {
+      await p.locator(passo.verSeletor).first().evaluate((el, folga) => {
+        el.scrollIntoView({ block: 'start' });
+        let pai = el.parentElement;
+        while (pai && pai.scrollHeight <= pai.clientHeight) pai = pai.parentElement;
+        (pai ?? document.scrollingElement).scrollBy(0, -folga);
+      }, passo.folga ?? 24);
+    }
+    if (passo.digitar) await p.locator(passo.digitar.seletor).first().fill(passo.digitar.texto);
+    // "trocar": troca um texto na tela (ex.: o endereço local do app pelo da DuGood nos links mostrados)
+    if (passo.trocar) {
+      await p.evaluate(([de, para]) => {
+        for (const i of document.querySelectorAll('input, textarea')) if (i.value.includes(de)) i.value = i.value.split(de).join(para);
+        const andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (andar.nextNode()) if (andar.currentNode.nodeValue.includes(de)) andar.currentNode.nodeValue = andar.currentNode.nodeValue.split(de).join(para);
+      }, [passo.trocar.de, passo.trocar.para]);
+    }
     await p.waitForTimeout(passo.esperar ?? 1200);
   }
   if (job.pdf) {

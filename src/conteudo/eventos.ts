@@ -72,7 +72,7 @@ export const escala: Secao & { itens: (Item & { tamanho: string })[]; quem: stri
 };
 
 /** Os dois jeitos de fazer o evento: 100% para a ONG ou venda do organizador com contribuição social */
-export const modelos: Secao & { itens: (Item & { rotulo: string })[]; nota: string } = {
+export const modelos: Secao & { itens: (Item & { rotulo: string })[]; transparencia: { titulo: string; itens: Item[] } } = {
   rotulo: 'Como funciona',
   titulo: 'Dois jeitos de fazer o seu evento.',
   lead: 'Escolha no próprio evento como ele ajuda: toda a inscrição como doação ou uma parte de cada venda para a causa.',
@@ -88,7 +88,103 @@ export const modelos: Secao & { itens: (Item & { rotulo: string })[]; nota: stri
       texto: 'Você vende ingressos e produtos em seu nome e define quanto vai para até cinco ONGs, em todos os itens ou só em alguns. A doação extra do participante vai 100% para uma delas, e a DuGood repassa a cada ONG a parte dela.',
     },
   ],
-  nota: 'Na venda em seu nome, você vê, para cada ingresso, quanto vai para cada ONG, a tarifa do cartão ou do Pix e quanto fica para você. A taxa de administração da DuGood é combinada com cada organizador e nunca sai da parte das ONGs nem da doação extra.',
+  transparencia: {
+    titulo: 'Na venda em seu nome, tudo às claras.',
+    itens: [
+      { titulo: 'Até cinco ONGs.', texto: 'Cada uma com a sua porcentagem, em todos os ingressos e produtos ou só em alguns.' },
+      { titulo: 'Doação extra.', texto: 'O que o participante doar a mais vai 100% para a ONG que você marcar.' },
+      { titulo: 'Quanto fica de cada venda.', texto: 'Para cada ingresso, a parte de cada ONG, a tarifa do cartão ou do Pix e quanto fica para você.' },
+      { titulo: 'Taxa combinada.', texto: 'A taxa de administração da DuGood é combinada com cada organizador e nunca sai da parte das ONGs nem da doação extra.' },
+      { titulo: 'Repasse pela DuGood.', texto: 'O pagamento cai na sua conta, o comprovante sai no seu nome e a DuGood repassa a cada ONG a parte dela.' },
+    ],
+  },
+};
+
+/** O que o participante vê: a inscrição e o ingresso no e-mail (prints de celular) */
+export const participante: Secao & { telas: { print: string; legenda: string; alt: string }[] } = {
+  rotulo: 'Para quem se inscreve',
+  titulo: 'Inscrição em poucos toques, ingresso no e-mail.',
+  lead: 'O participante escolhe o ingresso, os produtos e o time, informa os dados que você pediu e paga com cartão ou Pix, com ou sem conta na DuGood. Dá para inscrever mais pessoas no mesmo pedido, cada uma com o próprio ingresso com QR Code.',
+  telas: [
+    { print: 'inscricao-evento', legenda: 'Os dados que você pediu', alt: 'Inscrição em um evento no app DuGood: nome, telefone, CPF, data de nascimento e empresa' },
+    { print: 'inscricao-ingressos', legenda: 'Ingressos, lotes e produtos', alt: 'Escolha do ingresso no lote à venda, da camiseta, do time e da doação extra na inscrição' },
+    { print: 'email-ingresso', legenda: 'O ingresso no e-mail, com a sua capa', alt: 'E-mail de confirmação com a capa do evento, a saudação, as informações do evento e o QR Code' },
+  ],
+};
+
+/** Tudo o que o organizador ajusta no evento (galeria com os prints das configurações) */
+export const personalize: Secao & { abas: Aba[] } = {
+  rotulo: 'Personalize tudo',
+  titulo: 'Cada detalhe do evento do seu jeito.',
+  lead: 'Da divisão do dinheiro ao e-mail do ingresso, tudo se ajusta na própria página do evento, bloco por bloco: também a visibilidade (público ou só com o link) e o prazo das inscrições.',
+  abas: [
+    {
+      aba: 'Ingressos e lotes',
+      texto: 'Ingressos e produtos com preço, estoque e descrição. Venda em lotes que viram sozinhos ao vender a quantidade ou no dia marcado, ou quando você quiser.',
+      print: 'organizador-ingressos',
+      pendente: 'Bloco Ingressos e produtos aberto, com um ingresso em três lotes e uma camiseta',
+    },
+    {
+      aba: 'Dados da inscrição',
+      texto: 'Nome completo e telefone de cada inscrito, sempre. CPF, data de nascimento, endereço e empresa você escolhe se pede, como obrigatório ou opcional.',
+      print: 'organizador-dados-inscricao',
+      pendente: 'Bloco Dados da inscrição aberto, com CPF e data de nascimento obrigatórios',
+    },
+    {
+      aba: 'Quem paga a tarifa',
+      texto: 'A tarifa do cartão ou do Pix fica com a organização, é somada ao valor que o comprador paga ou o comprador escolhe. Na venda em seu nome: fica com você ou o comprador paga.',
+      print: 'organizador-taxa',
+      pendente: 'Aba Configurações com os blocos Dados da inscrição e Taxa de pagamento',
+    },
+    {
+      aba: 'E-mail e ingresso',
+      texto: 'Instruções do ingresso, uma mensagem no e-mail de confirmação e o visual nos eventos que você cria: a capa do evento no lugar do cabeçalho da DuGood e o Du mantido, trocado pelo seu logo ou tirado.',
+      print: 'organizador-email',
+      pendente: 'Bloco Ingresso e e-mail aberto, com a capa do evento e a prévia',
+    },
+    {
+      aba: 'Para onde vai o dinheiro',
+      texto: '100% para uma ONG ou a venda em seu nome, com a parte de cada ONG e quem recebe a doação extra. Cada ONG aceita antes de o evento ir ao ar.',
+      print: 'organizador-modelos',
+      pendente: 'Aba Distribuição com os dois modelos e a contribuição social',
+    },
+    {
+      aba: 'Equipe na entrada',
+      texto: 'Um link para a sua equipe: quem entra pede acesso, você aprova, e a pessoa vê a lista de inscritos e confirma as presenças pelo QR Code, sem ver valores.',
+      print: 'organizador-staff',
+      pendente: 'Aba Staff com o link e a equipe',
+    },
+  ],
+};
+
+/** Depois de publicado: comunicação, análises e sorteios (um print para cada) */
+export const comunicacao: Secao & { blocos: (Item & { rotulo: string; print: string; alt: string })[] } = {
+  rotulo: 'Depois de publicado',
+  titulo: 'Comunicação, análises e sorteios.',
+  lead: 'Com o evento no ar, tudo o que acontece fica num só lugar, do primeiro inscrito ao último check-in.',
+  blocos: [
+    {
+      rotulo: 'Comunicação',
+      titulo: 'Fale com quem se inscreveu.',
+      texto: 'Mande atualizações por e-mail e notificação no app para todos os inscritos ou só para alguns, escolhidos por time, ingresso ou empresa, com fotos e vídeos. Quem pediu para não receber fica de fora.',
+      print: 'organizador-comunicacao',
+      alt: 'Envio de atualização aos inscritos de um evento, com público, canal, título e mensagem',
+    },
+    {
+      rotulo: 'Análises',
+      titulo: 'Os números do evento na hora.',
+      texto: 'Compras, ingressos e produtos vendidos de cada tipo, doações extras, a curva das inscrições e a arrecadação de cada time. A lista de inscritos sai em planilha ou em PDF para a portaria.',
+      print: 'organizador-estatisticas',
+      alt: 'Aba Estatísticas de um evento com compras, ingressos e produtos vendidos e a progressão de inscritos',
+    },
+    {
+      rotulo: 'Sorteios',
+      titulo: 'Sorteios entre os inscritos.',
+      texto: 'Sorteie brindes entre todos os inscritos ou por time, com quantos ganhadores quiser. O sorteio é feito pela DuGood e fica registrado para conferência.',
+      print: 'organizador-sorteios',
+      alt: 'Tela de sorteios do organizador com um sorteio salvo e um já realizado',
+    },
+  ],
 };
 
 export const passos: Secao & { itens: Item[] } = {
@@ -134,27 +230,15 @@ export const painel: Secao & { abas: Aba[] } = {
     },
     {
       aba: 'Página do evento',
-      texto: 'Arrecadação, inscritos, check-ins e times de cada evento, a lista de inscritos com busca e CSV, inscrições manuais e atualizações para quem doou.',
+      texto: 'Arrecadação, inscritos e check-ins de cada evento, a lista de inscritos com busca, planilha e PDF, inscrições manuais e as abas Informações, Configurações, Times, Staff e Estatísticas.',
       print: 'organizador-evento',
       pendente: 'Painel do organizador, página de um evento com inscritos e check-ins (use um evento de teste)',
-    },
-    {
-      aba: 'Novo evento',
-      texto: 'O evento se monta na própria página dele, em etapas: informações, configurações, a distribuição (100% para uma ONG ou a venda em seu nome com a parte das ONGs) e o envio às ONGs.',
-      print: 'organizador-novo-evento',
-      pendente: 'Formulário de criação de evento no painel do organizador',
     },
     {
       aba: 'Escanear ingressos',
       texto: 'Na entrada, o celular lê o QR Code do ingresso e confirma a presença com um toque.',
       print: 'organizador-scanner',
       pendente: 'Painel do organizador: scanner de ingressos com uma validação confirmada',
-    },
-    {
-      aba: 'Sorteios',
-      texto: 'Sorteios entre os inscritos do evento, por time ou entre todos. O sorteio é feito pela DuGood e fica registrado para conferência.',
-      print: 'organizador-sorteios',
-      pendente: 'Painel do organizador, tela "Sorteios", com um sorteio salvo e um realizado',
     },
   ],
 };
@@ -174,8 +258,11 @@ export const markdown = (site: URL | undefined) =>
   juntar(
     cabecalho(pagina, site),
     secao(escala.titulo, escala.lead, lista(escala.itens.map((i) => ({ titulo: `${i.tamanho} (${i.titulo.toLowerCase()}):`, texto: i.texto }))), `Quem pode organizar: ${escala.quem.join(', ').toLowerCase()}.`),
-    secao(modelos.titulo, modelos.lead, lista(modelos.itens.map((i) => ({ titulo: `${i.rotulo}: ${i.titulo.toLowerCase()}.`, texto: i.texto }))), modelos.nota),
+    secao(modelos.titulo, modelos.lead, lista(modelos.itens.map((i) => ({ titulo: `${i.rotulo}: ${i.titulo.toLowerCase()}.`, texto: i.texto }))), `### ${modelos.transparencia.titulo}`, lista(modelos.transparencia.itens)),
     secao(passos.titulo, passos.lead, numerada(passos.itens)),
+    secao(participante.titulo, participante.lead),
+    secao(personalize.titulo, personalize.lead, lista(personalize.abas.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })))),
+    secao(comunicacao.titulo, comunicacao.lead, lista(comunicacao.blocos.map((b) => ({ titulo: `${b.rotulo}:`, texto: b.texto })))),
     secao('Recursos', lista(recursos.map((i) => ({ titulo: `${i.titulo}:`, texto: i.texto })))),
     secao(painel.titulo, lista(painel.abas.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })))),
     secao(historia.titulo, historia.lead),

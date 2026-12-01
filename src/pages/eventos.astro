@@ -13,6 +13,11 @@ import * as c from '../conteudo/eventos';
 import ingresso from '../assets/mascotes/ingresso.png';
 import celular from '../assets/mascotes/celular.png';
 import trofeu from '../assets/mascotes/trofeu.png';
+import coracao from '../assets/mascotes/coracao.png';
+import joinha from '../assets/mascotes/joinha.png';
+import ferramentas from '../assets/mascotes/ferramentas.png';
+import balao from '../assets/mascotes/balao.png';
+import Lista from '../components/Lista.astro';
 
 const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' || p.data.categoria === 'impacto-social').slice(0, 3);
 ---
@@ -73,7 +78,36 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
           ))
         }
       </div>
-      <p class="modelos__nota" data-r>{c.modelos.nota}</p>
+
+      <div class="duo transparencia">
+        <div data-r>
+          <Image class="mascote transparencia__mascote" src={coracao} alt="" width={140} />
+          <h3 class="transparencia__titulo">{c.modelos.transparencia.titulo}</h3>
+          <Lista itens={c.modelos.transparencia.itens} />
+        </div>
+        <Print
+          nome="organizador-distribuicao"
+          tipo="janela"
+          alt="Divisão de um evento vendido pelo organizador: a parte de cada ONG, a tarifa e quanto fica para ele em cada ingresso"
+          legenda="Quanto fica de cada venda, ingresso por ingresso"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="participante">
+    <div class="conteiner">
+      <div class="cabeca-mascote" data-r>
+        <div class="cabeca-secao">
+          <span class="rotulo">{c.participante.rotulo}</span>
+          <h2>{c.participante.titulo}</h2>
+          <p class="lead">{c.participante.lead}</p>
+        </div>
+        <Image class="mascote cabeca-mascote__img" src={joinha} alt="" width={150} />
+      </div>
+      <div class="trio">
+        {c.participante.telas.map((t) => <Print nome={t.print} alt={t.alt} legenda={t.legenda} />)}
+      </div>
 
       <div class="cabeca-secao passos__cabeca" data-r>
         <span class="rotulo">{c.passos.rotulo}</span>
@@ -93,7 +127,46 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
     </div>
   </section>
 
-  <section class="secao">
+  <section class="secao secao--nevoa" id="personalize">
+    <div class="conteiner">
+      <div class="cabeca-mascote" data-r>
+        <div class="cabeca-secao">
+          <span class="rotulo">{c.personalize.rotulo}</span>
+          <h2>{c.personalize.titulo}</h2>
+          <p class="lead">{c.personalize.lead}</p>
+        </div>
+        <Image class="mascote cabeca-mascote__img" src={ferramentas} alt="" width={150} />
+      </div>
+      <GaleriaAbas id="personalize" painel="Página do evento" abas={c.personalize.abas} />
+    </div>
+  </section>
+
+  <section class="secao" id="comunicacao">
+    <div class="conteiner">
+      <div class="cabeca-mascote" data-r>
+        <div class="cabeca-secao">
+          <span class="rotulo">{c.comunicacao.rotulo}</span>
+          <h2>{c.comunicacao.titulo}</h2>
+          <p class="lead">{c.comunicacao.lead}</p>
+        </div>
+        <Image class="mascote cabeca-mascote__img" src={balao} alt="" width={150} />
+      </div>
+      {
+        c.comunicacao.blocos.map((b, n) => (
+          <div class:list={['duo', 'recurso', { 'duo--inverso': n % 2 === 1 }]}>
+            <div data-r>
+              <span class="rotulo">{b.rotulo}</span>
+              <h3 class="recurso__titulo">{b.titulo}</h3>
+              <p class="lead">{b.texto}</p>
+            </div>
+            <Print nome={b.print} tipo="janela" alt={b.alt} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="secao secao--nevoa">
     <div class="conteiner duo">
       <Cartoes itens={c.recursos} duas />
       <div class="historia" data-r>
@@ -105,7 +178,7 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
     </div>
   </section>
 
-  <section class="secao secao--nevoa" id="painel">
+  <section class="secao" id="painel">
     <div class="conteiner">
       <div class="cabeca-secao" data-r>
         <span class="rotulo">{c.painel.rotulo}</span>
@@ -115,15 +188,15 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
     </div>
   </section>
 
-  <section class="secao">
+  <section class="secao secao--nevoa">
     <div class="conteiner">
       <Cartoes itens={c.outros} />
     </div>
   </section>
 
-  <LeiaTambem titulo="Boas práticas sociais." posts={artigos} mais={{ texto: 'Ver o tema completo', href: '/blog/categoria/impacto-social' }} nevoa />
+  <LeiaTambem titulo="Boas práticas sociais." posts={artigos} mais={{ texto: 'Ver o tema completo', href: '/blog/categoria/impacto-social' }} />
 
-  <Perguntas titulo="Dúvidas sobre eventos sociais." perguntas={c.pagina.perguntas} />
+  <Perguntas titulo="Dúvidas sobre eventos sociais." perguntas={c.pagina.perguntas} nevoa />
 
   <Contato publico="organizador" {...c.contato} mascote={celular} />
 </Base>
@@ -161,14 +234,65 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
     color: var(--tinta-suave);
     margin: 0;
   }
-  .modelos__nota {
-    max-width: 760px;
-    margin: 20px 0 0;
-    color: var(--tinta-suave);
-    font-size: 0.95rem;
+  .transparencia {
+    margin-top: clamp(48px, 7vw, 80px);
+  }
+  .transparencia__mascote {
+    width: 120px;
+    height: auto;
+    margin-bottom: 8px;
+  }
+  .transparencia__titulo,
+  .recurso__titulo {
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    margin: 6px 0 14px;
+  }
+  /* Título da seção com o mascote ao lado (embaixo, no celular, ele some para não empurrar o conteúdo) */
+  .cabeca-mascote {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .cabeca-mascote .cabeca-secao {
+    margin-bottom: 0;
+  }
+  .cabeca-mascote__img {
+    width: 140px;
+    height: auto;
+    flex-shrink: 0;
+  }
+  @media (max-width: 640px) {
+    .cabeca-mascote__img {
+      display: none;
+    }
+  }
+  .cabeca-mascote + * {
+    margin-top: clamp(40px, 6vw, 64px);
+  }
+  .trio {
+    display: grid;
+    gap: 40px;
+    justify-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .trio :global(.print--celular) {
+    width: 100%;
+    max-width: 280px;
+  }
+  @media (min-width: 900px) {
+    .trio :global(.print:nth-child(2)) {
+      margin-top: 48px;
+    }
+  }
+  .recurso {
+    margin-top: clamp(56px, 8vw, 96px);
+  }
+  .recurso .lead {
+    margin: 0;
   }
   .passos__cabeca {
-    margin-top: clamp(48px, 7vw, 72px);
+    margin-top: clamp(56px, 8vw, 96px);
   }
   .passos__titulo {
     font-size: clamp(1.4rem, 2.6vw, 1.8rem);

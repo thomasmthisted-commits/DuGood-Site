@@ -112,10 +112,18 @@ const incentivadas = [5000, 10000, 2500, 1500].map((valor, i) => ({
   donor_cpf: '000.000.000-00', donation_type: 'one-time', payment_method: 'Pix', created_date: dia([40, 9, 70, 120][i], 4),
 }));
 
+// Pedido de cada inscrição da Corrida do Bem 5K: o ingresso (5K no 1º lote ou caminhada) e, às vezes, a camiseta
+const corrida5k = { option_id: 'k5', name: 'Corrida 5K', kind: 'ticket', quantity: 1, unit_price: 50, lot_id: 'l1', lot_name: '1º lote' };
+const caminhada = { option_id: 'k3', name: 'Caminhada 3K', kind: 'ticket', quantity: 1, unit_price: 40 };
+const camiseta = { option_id: 'cam', name: 'Camiseta oficial', kind: 'product', quantity: 1, unit_price: 45 };
+const pedidos = [[corrida5k], [corrida5k, camiseta], [caminhada], [corrida5k], [caminhada, camiseta], [corrida5k], [corrida5k, camiseta]];
+const pedido = (i) => pedidos[i % 7];
+const valorDoPedido = (i) => pedido(i).reduce((s, it) => s + it.quantity * it.unit_price, 0);
+
 // Inscrições da Corrida do Bem 5K (cada uma vira um ingresso com QR Code)
 const inscricoes = Array.from({ length: 14 }, (_, i) => ({
-  ...pessoa(i), id: `ev${i}`, cause_id: 'c3', cause_title: causas[2].title, cause_category: 'education', amount: [50, 80, 100, 50, 60, 50, 120][i % 7],
-  team_name: i % 2 ? 'Time Verde' : 'Time Azul', participant_name: nomes[i], donation_type: 'one-time', payment_method: pagamentos[i % 5], created_date: dia(i * 2 + 1, i % 6),
+  ...pessoa(i), id: `ev${i}`, cause_id: 'c3', cause_title: causas[2].title, cause_category: 'education', amount: valorDoPedido(i),
+  event_items: pedido(i), team_name: i % 2 ? 'Time Verde' : 'Time Azul', participant_name: nomes[i], donation_type: 'one-time', payment_method: pagamentos[i % 5], created_date: dia(i * 2 + 1, i % 6),
 }));
 
 export const doacoes = [...avulsas, ...mensais, ...institucionais, ...incentivadas, ...inscricoes].map((d) => ({ ...d, points_earned: d.amount }));
@@ -168,6 +176,51 @@ export const organizador = {
   description: 'Assessoria esportiva que organiza corridas e caminhadas beneficentes.', logo_url: `${M}/c824ced18_Esportes.png`, status: 'approved', created_date: dia(250),
 };
 
+// Corrida do Bem 5K personalizada pela assessoria: ingressos com lotes e produto, dados pedidos na inscrição,
+// tarifa paga por quem compra, instruções do ingresso, mensagem e capa do e-mail (a imagem sai de imagens.exemplo,
+// servida pelo prints.mjs a partir de scripts/prints/imagens/)
+Object.assign(causas[2], {
+  ticket_options: [
+    {
+      id: 'k5', name: 'Corrida 5K', kind: 'ticket', price: 70, description: 'Chip de cronometragem e medalha de participação.',
+      lots: [
+        { id: 'l1', name: '1º lote', price: 50, quantity: 100 },
+        { id: 'l2', name: '2º lote', price: 70, quantity: 150 },
+        { id: 'l3', name: '3º lote', price: 90, ends_on: '2026-11-25' },
+      ],
+    },
+    { id: 'k3', name: 'Caminhada 3K', kind: 'ticket', price: 40, description: 'Para toda a família, no mesmo percurso.' },
+    { id: 'cam', name: 'Camiseta oficial', kind: 'product', price: 45, stock: 80, description: 'Tamanhos do P ao GG.' },
+  ],
+  registration_fields: [{ id: 'cpf', required: true }, { id: 'birth_date', required: true }, { id: 'company', required: false }],
+  fee_coverage: 'donor',
+  qr_code_instructions: 'Retire o seu kit no sábado, das 10h às 18h, na loja Exemplo Esportes, mostrando este QR code.',
+  email_custom_message: 'Largada às 7h em ponto. Chegue 30 minutos antes para o aquecimento com a equipe da Assessoria Corre Junto!',
+  email_cover_url: 'https://imagens.exemplo/capa-corrida.png',
+});
+
+// Evento em montagem, vendido em nome da assessoria com uma parte para duas ONGs (aba Distribuição)
+export const rascunhoOrganizador = {
+  id: 'd1', title: 'Festival Solidário de Verão', organization_id: '', category: 'culture', cause_type: 'event', status: 'draft',
+  description: 'Shows, food trucks e oficinas para as crianças num domingo no parque, com parte da venda para duas ONGs.',
+  image_url: `${M}/48774a1da_Criancas.png`, event_date: '2027-01-24', event_time: '15:00', event_address: 'Parque Exemplo – São Paulo/SP',
+  registration_deadline: '2027-01-22', created_by_organizer: true, partner_organizer_id: 'o1', partner_organizer_name: 'Assessoria Corre Junto',
+  qr_scanner_type: 'event_organizer', fee_coverage: 'organization', created_date: dia(2),
+  ticket_options: [
+    { id: 'pista', name: 'Pista', kind: 'ticket', price: 80 },
+    { id: 'vip', name: 'Área VIP', kind: 'ticket', price: 150 },
+    { id: 'copo', name: 'Copo oficial', kind: 'product', price: 20 },
+  ],
+  draft_checked: ['visibility', 'deadline', 'registration', 'fee', 'message', 'promotion'],
+  organizer_draft: {
+    payout_mode: 'organizer',
+    social_split: [
+      { organization_id: 'org1', organization_name: org.name, percent: 15, option_ids: [], receives_extra: true },
+      { organization_id: 'org2', organization_name: 'Associação Exemplo de Saúde', percent: 10, option_ids: ['pista', 'vip'], receives_extra: false },
+    ],
+  },
+};
+
 export const eventosOrganizador = [
   causas[2],
   {
@@ -177,11 +230,22 @@ export const eventosOrganizador = [
     partner_organizer_name: organizador.organizer_name, event_date: '2027-01-17', event_time: '08:00', event_address: 'Orla Exemplo – Santos/SP',
     registration_deadline: '2027-01-12', minimum_donation: 40, qr_scanner_type: 'event_organizer', ngo_request_date: dia(1), created_date: dia(1),
   },
+  rascunhoOrganizador,
 ];
+
+// Equipe do evento pelo link de staff (aba Staff)
+export const staff = {
+  link: { token: 'demo-staff', disabled: false, expired: false, expires_at: '2026-11-30T23:59:59-03:00' },
+  members: [
+    { id: 's1', user_name: 'Bruno Lima', user_email: 'bruno.lima@exemplo.com', status: 'approved', check_ins: 3, requested_at: dia(6) },
+    { id: 's2', user_name: 'Carla Dias', user_email: 'carla.dias@exemplo.com', status: 'approved', check_ins: 2, requested_at: dia(5) },
+    { id: 's3', user_name: 'Diego Rocha', user_email: 'diego.rocha@exemplo.com', status: 'pending', check_ins: 0, requested_at: dia(0) },
+  ],
+};
 
 export const ingressos = nomes.slice(0, 14).map((nome, i) => ({
   id: `t${i}`, donation_id: `ev${i}`, participant_name: nome, cause_id: 'c3', cause_title: 'Corrida do Bem 5K', user_email: email(nome),
-  amount: [50, 80, 100, 50, 60, 50, 120][i % 7], team_id: i % 2 ? 't1' : 't2', team_name: i % 2 ? 'Time Verde' : 'Time Azul', scanner_type: 'organizer',
+  amount: valorDoPedido(i), ticket_option_id: pedido(i)[0].option_id, ticket_lot_id: pedido(i)[0].lot_id, team_id: i % 2 ? 't1' : 't2', team_name: i % 2 ? 'Time Verde' : 'Time Azul', scanner_type: 'organizer',
   organizer_id: 'o1', organizer_name: organizador.organizer_name, organization_id: 'org1', organization_name: org.name, qr_code_value: `TICKET-DEMO-${i}`,
   is_used: i % 3 === 0, used_at: i % 3 === 0 ? dia(0) : undefined, created_date: dia(i + 2),
 }));
@@ -190,6 +254,7 @@ export const pessoas = {
   ong: { id: 'u1', email: org.email, full_name: 'Mariana Lopes', role: 'user', user_type: 'organization', organization_id: 'org1', org_tutorial_seen: true },
   lojista: { id: 'u2', email: loja.email, full_name: 'Rodrigo Alves', role: 'user', user_type: 'merchant', merchant_id: 'm1', merchant_store_name: loja.store_name, merchant_tutorial_seen: true, merchant_consent_accepted: true },
   organizador: { id: 'u3', email: organizador.email, full_name: 'Camila Rocha', role: 'user', user_type: 'event_organizer', organizer_id: 'o1', organizer_tutorial_seen: true, organizer_consent_accepted: true },
+  doador: { id: 'u4', email: 'julia.martins@exemplo.com', full_name: 'Julia Martins', role: 'user', user_type: 'donor' },
 };
 
 // Extrato (getOrgStatement): as movimentações como a Stripe mostra, sem taxa da DuGood
