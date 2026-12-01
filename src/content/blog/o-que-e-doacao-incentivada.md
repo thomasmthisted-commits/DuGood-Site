@@ -1,6 +1,6 @@
 ---
 titulo: 'O que é doação incentivada? O guia de 5 minutos'
-descricao: 'Entenda em poucos minutos como empresas e pessoas físicas podem direcionar parte do imposto de renda para projetos sociais aprovados pelo governo.'
+descricao: 'O que são doações incentivadas e como empresas e pessoas físicas direcionam parte do imposto de renda para projetos sociais aprovados pelo governo.'
 resumo: 'Doação incentivada é quando uma empresa ou pessoa física direciona parte do imposto de renda que já pagaria para um projeto social aprovado pelo governo, como projetos de esporte, cultura, infância, pessoa idosa e saúde. O valor é abatido do imposto devido, dentro dos limites de cada lei.'
 categoria: incentivo-fiscal
 nivel: basico
@@ -19,6 +19,8 @@ fontes:
   - titulo: 'Lei 9.532/1997, art. 6º (limite global), Planalto'
     url: 'https://www.planalto.gov.br/ccivil_03/leis/l9532.htm'
 perguntas:
+  - p: 'Quais são as principais doações incentivadas?'
+    r: 'Para empresas do lucro real, as principais são a Lei Rouanet (cultura), a Lei de Incentivo ao Esporte, o Fundo da Infância e Adolescência (FIA), o Fundo do Idoso, o PRONON (oncologia) e o PRONAS/PCD (pessoa com deficiência), cada uma com o seu limite sobre o imposto devido.'
   - p: 'Doação incentivada custa mais caro para a empresa?'
     r: 'Em regra, não: o valor é abatido do imposto de renda devido, dentro do limite de cada lei. A empresa escolhe para onde vai uma parte do imposto que já pagaria.'
   - p: 'Qualquer empresa pode fazer doação incentivada?'

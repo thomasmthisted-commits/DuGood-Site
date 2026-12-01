@@ -1,6 +1,7 @@
 ---
 titulo: 'Como escolher uma ONG para apoiar: checklist de transparência'
-descricao: 'Sete perguntas simples para empresas e doadores checarem antes de apoiar uma organização social: CNPJ, documentos, prestação de contas e resultados.'
+tituloSeo: 'Como saber se uma ONG é confiável: checklist em 7 passos'
+descricao: 'Como saber se uma ONG é confiável: sete perguntas para checar antes de doar ou apoiar, com CNPJ, documentos, prestação de contas e resultados.'
 resumo: 'Antes de apoiar uma ONG, vale checar sete pontos: CNPJ ativo, tempo de atuação, documentos institucionais, transparência sobre o uso dos recursos, resultados mensuráveis, governança e canais de contato. A maioria dessas informações é pública e pode ser conferida em poucos minutos.'
 categoria: para-ongs
 nivel: basico
@@ -15,6 +16,8 @@ fontes:
   - titulo: 'Lei 13.019/2014 (Marco Regulatório das Organizações da Sociedade Civil), Planalto'
     url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l13019.htm'
 perguntas:
+  - p: 'Como saber se uma ONG é confiável?'
+    r: 'Cheque sete pontos: se o CNPJ está ativo, há quanto tempo a organização atua, se os documentos institucionais estão disponíveis, se ela mostra como usa os recursos, se apresenta resultados mensuráveis, como é a governança e se tem canais de contato que respondem. A maioria dessas informações é pública e se confere em poucos minutos.'
   - p: 'Onde consultar se uma ONG existe de verdade?'
     r: 'O primeiro passo é consultar o CNPJ no site da Receita Federal e ver se está ativo, desde quando e qual a atividade registrada. O Mapa das Organizações da Sociedade Civil, do Ipea, também reúne dados públicos sobre milhares de organizações.'
   - p: 'Uma ONG pequena é menos confiável?'
@@ -23,7 +26,7 @@ perguntas:
     r: 'Antes de aprovar uma organização, a DuGood faz uma verificação cadastral e documental. A verificação não é uma auditoria, e a responsabilidade pela aplicação dos recursos e pela prestação de contas é da própria organização.'
 ---
 
-Apoiar uma causa é uma decisão de confiança. A boa notícia: dá para checar o essencial em poucos minutos, com informações públicas e algumas perguntas diretas à organização.
+Como saber se uma ONG é confiável? Apoiar uma causa é uma decisão de confiança, e a boa notícia é que dá para checar o essencial em poucos minutos, com informações públicas e algumas perguntas diretas à organização.
 
 ## 1. O CNPJ está ativo?
 
