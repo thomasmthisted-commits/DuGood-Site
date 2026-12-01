@@ -1,4 +1,12 @@
 ---
+// Fontes servidas pelo próprio site (sem esperar o Google Fonts), só os pesos usados e o alfabeto latino
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/plus-jakarta-sans/latin-600.css';
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import interTexto from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import jakartaTitulo from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -77,12 +85,8 @@ const dados = pagina ? grafo(pagina, Astro.site, ogUrl, atualizado, extrasComIma
     <meta name="twitter:image" content={ogUrl} />
     {pagina && <meta property="article:modified_time" content={atualizado} />}
     <meta name="theme-color" content="#ffffff" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
-    />
+    <link rel="preload" href={interTexto} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jakartaTitulo} as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify(dados)} />
   </head>

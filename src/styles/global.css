@@ -8,7 +8,8 @@
   /* Texto */
   --tinta: #17241c;
   --tinta-suave: #56635b;
-  --tinta-fraca: #8a958e;
+  /* Mais claro que a tinta-suave, mas com contraste de 4,5:1 ou mais nos fundos claros (acessibilidade) */
+  --tinta-fraca: #646f68;
 
   /* Verde: o escuro do logo, o vivo do app e um fundo bem claro */
   --verde-escuro: #1b571b;
