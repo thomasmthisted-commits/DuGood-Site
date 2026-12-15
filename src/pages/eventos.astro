@@ -15,20 +15,22 @@ import Contato from '../components/Contato.astro';
 import Lista from '../components/Lista.astro';
 import { whatsappLink, retornoOrganizador } from '../config';
 import * as c from '../conteudo/eventos';
-import ingresso from '../assets/mascotes/ingresso.png';
+import animado from '../assets/mascotes/animado.png';
 import celular from '../assets/mascotes/celular.png';
 import trofeu from '../assets/mascotes/trofeu.png';
 import coracao from '../assets/mascotes/coracao.png';
-import joinha from '../assets/mascotes/joinha.png';
+import qrcode from '../assets/mascotes/qrcode.png';
 import ferramentas from '../assets/mascotes/ferramentas.png';
-import presente from '../assets/mascotes/presente.png';
+import caixas from '../assets/mascotes/caixas.png';
+import emPe from '../assets/mascotes/em-pe.png';
+import espiando from '../assets/mascotes/espiando.png';
+import fila from '../assets/mascotes/fila.png';
 import lupa from '../assets/mascotes/lupa.png';
 import festa from '../assets/mascotes/festa.png';
 import abraco from '../assets/mascotes/abraco.png';
 
 const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' || p.data.categoria === 'impacto-social').slice(0, 3);
 const whatsapp = whatsappLink(c.contato.whatsapp);
-const [org, ongPerfil] = c.perfis;
 ---
 
 <Base pagina={c.pagina}>
@@ -64,13 +66,16 @@ const [org, ongPerfil] = c.perfis;
     </div>
 
     <Fragment slot="visual">
-      <div data-caminho="organizador">
-        <Print nome="evento-venda" alt={c.participante.telas[0].alt} revelar={false} prioridade />
+      {/* Dois celulares sobrepostos: a página do evento e a compra do ingresso */}
+      <div class="telas" data-caminho="organizador">
+        <Print nome="evento-venda" alt={c.participante.telas[0].alt} revelar={false} prioridade class="telas__frente" />
+        <Print nome="inscricao-venda" alt={c.participante.telas[1].alt} revelar={false} class="telas__tras" />
       </div>
-      <div data-caminho="ong">
-        <Print nome="evento" alt="Página de um evento beneficente de uma ONG no app DuGood, com informações e botão de inscrição" revelar={false} />
+      <div class="telas" data-caminho="ong">
+        <Print nome="evento" alt="Página de um evento beneficente de uma ONG no app DuGood, com informações e botão de inscrição" revelar={false} class="telas__frente" />
+        <Print nome="inscricao-ingressos" alt="Inscrição num evento beneficente: ingresso, camiseta, time e doação extra" revelar={false} class="telas__tras" />
       </div>
-      <Image class="mascote heroi__mascote" src={ingresso} alt="" width={220} loading="eager" />
+      <Image class="mascote heroi__mascote" src={animado} alt="" width={240} loading="eager" />
     </Fragment>
   </Heroi>
 
@@ -153,7 +158,8 @@ const [org, ongPerfil] = c.perfis;
           }
         </ol>
         <p class="trocar" data-r>
-          {ongPerfil.texto} <button type="button" data-escolher="ong" data-interesse="ong">Ver o caminho da ONG</button>
+          <Image class="mascote trocar__mascote" src={espiando} alt="" width={90} />
+          É uma ONG? <button type="button" data-escolher="ong" data-interesse="ong">Ver o caminho da ONG</button>
         </p>
       </div>
     </section>
@@ -163,6 +169,7 @@ const [org, ongPerfil] = c.perfis;
       <div class="conteiner">
         <div class="duo">
           <div data-r>
+              <Image class="mascote ong__mascote" src={emPe} alt="" width={120} />
             <span class="rotulo">{c.ong.rotulo}</span>
             <h2 id="ong-titulo">{c.ong.titulo}</h2>
             <p class="lead">{c.ong.lead}</p>
@@ -212,7 +219,7 @@ const [org, ongPerfil] = c.perfis;
           <h2 id="solidario-titulo">{c.solidario.titulo}</h2>
           <p class="lead">{c.solidario.lead}</p>
         </div>
-        <Image class="mascote cabeca-mascote__img" src={presente} alt="" width={150} />
+        <Image class="mascote cabeca-mascote__img cabeca-mascote__img--alto" src={caixas} alt="" width={150} />
       </div>
       <div class="antes-depois" data-r>
         <div class="antes-depois__item">
@@ -248,7 +255,7 @@ const [org, ongPerfil] = c.perfis;
           <h2>{c.participante.titulo}</h2>
           <p class="lead">{c.participante.lead}</p>
         </div>
-        <Image class="mascote cabeca-mascote__img" src={joinha} alt="" width={150} />
+        <Image class="mascote cabeca-mascote__img" src={qrcode} alt="" width={150} />
       </div>
       <div class="trio">
         {c.participante.telas.map((t) => <Print nome={t.print} alt={t.alt} legenda={t.legenda} />)}
@@ -275,6 +282,7 @@ const [org, ongPerfil] = c.perfis;
       <div class="duo">
         <div data-r>
           <span class="rotulo">{c.portaria.rotulo}</span>
+          <Image class="mascote fila" src={fila} alt="" width={300} />
           <h2 class="recurso__titulo">{c.portaria.titulo}</h2>
           <p class="lead">{c.portaria.lead}</p>
           <Lista itens={c.portaria.itens} />
@@ -311,7 +319,9 @@ const [org, ongPerfil] = c.perfis;
         </div>
         <Image class="mascote cabeca-mascote__img" src={lupa} alt="" width={150} />
       </div>
-      <Cartoes itens={c.incluso.itens} />
+      <div>
+        <Cartoes itens={c.incluso.itens} />
+      </div>
       <div class="decisao onda onda--cartao" data-r>
         <Onda sizes="(min-width: 1200px) 1100px, 100vw" />
         <div>
@@ -401,6 +411,56 @@ const [org, ongPerfil] = c.perfis;
 </style>
 
 <style>
+  /* Abertura: dois celulares sobrepostos */
+  .telas {
+    position: relative;
+    width: min(100%, 420px);
+    display: flex;
+    justify-content: flex-end;
+  }
+  .telas :global(.telas__frente) {
+    position: relative;
+    z-index: 1;
+    width: 62%;
+    max-width: 270px;
+  }
+  .telas :global(.telas__tras) {
+    position: absolute;
+    left: 4%;
+    top: 36px;
+    width: 52%;
+    max-width: 230px;
+    transform: rotate(-6deg);
+    opacity: 0.95;
+  }
+  @media (max-width: 640px) {
+    .telas :global(.telas__tras) {
+      display: none;
+    }
+    .telas {
+      justify-content: center;
+    }
+  }
+  .cabeca-mascote__img--alto {
+    width: 110px;
+  }
+  .trocar__mascote {
+    width: 56px;
+    height: auto;
+    margin: 0 6px 0 0;
+  }
+  .fila {
+    display: block;
+    width: min(100%, 300px);
+    height: auto;
+    margin-bottom: 16px;
+  }
+  .ong__mascote {
+    display: block;
+    width: 110px;
+    height: auto;
+    margin-bottom: 12px;
+  }
   /* Seletor de perfil na abertura */
   .perfil__pergunta {
     margin: 8px 0 12px;
@@ -516,7 +576,11 @@ const [org, ongPerfil] = c.perfis;
   }
   .trocar {
     margin: clamp(40px, 6vw, 56px) 0 0;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 10px;
     color: var(--tinta-suave);
   }
   .trocar button {

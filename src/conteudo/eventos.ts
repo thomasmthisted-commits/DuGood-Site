@@ -8,8 +8,8 @@ const minimoTotal = `${taxaEventos.dugood + taxaEventos.ongMinima}%`;
 
 /** Os dois caminhos da página: quem organiza o evento */
 export const perfis = [
-  { id: 'organizador', botao: 'Sou organizador, empresa ou produtora', curto: 'Organizador ou empresa', texto: `Taxa de ${taxaDuGood} e pelo menos ${ongMinima} para a causa.` },
-  { id: 'ong', botao: 'Sou uma ONG', curto: 'ONG', texto: 'Evento beneficente sem taxa da DuGood.' },
+  { id: 'organizador', botao: 'Sou organizador, empresa ou produtora', curto: 'Organizador ou empresa', texto: 'Empresas, produtoras, assessorias, times e pessoas.' },
+  { id: 'ong', botao: 'Sou uma ONG', curto: 'ONG', texto: 'O evento beneficente da sua instituição.' },
 ] as const;
 export type Perfil = (typeof perfis)[number]['id'];
 
@@ -88,8 +88,8 @@ export const heroi = {
   titulo: 'Seu evento com impacto social em cada ingresso.',
   lead: 'Ingressos, lotes, portaria e financeiro num lugar só, com uma causa em cada venda.',
   leads: {
-    organizador: `Para organizadores, empresas e produtoras: taxa de ${taxaDuGood}, e você escolhe quanto da venda vai para uma ONG, a partir de ${ongMinima}. Ingressos, lotes, portaria e financeiro num lugar só.`,
-    ong: 'Para ONGs: o evento beneficente sem taxa da DuGood. Cada inscrição é uma doação para a sua ONG, com ingresso por QR Code e check-in pelo celular.',
+    organizador: 'Para organizadores, empresas e produtoras: ingressos, lotes, portaria e financeiro num lugar só, e uma parte de cada venda para uma ONG que você escolhe.',
+    ong: 'Para ONGs: cada inscrição vira uma doação para a sua causa, com ingresso por QR Code, check-in pelo celular e tudo o que o evento precisa num só painel.',
   } satisfies Record<Perfil, string>,
   pergunta: 'Quem vai organizar o evento?',
 };
@@ -322,7 +322,6 @@ export const incluso: Secao & { rotuloOng: string; itens: ItemIcone[] } = {
     { icone: 'estrela', titulo: 'Cortesias', texto: 'Inscrição manual com ingresso e QR Code.' },
     { icone: 'trofeu', titulo: 'Sorteios', texto: 'Entre os inscritos, com registro para conferência.' },
     { icone: 'usuarios', titulo: 'Equipe', texto: 'Acesso por pessoa: ver, editar ou nada, por área.' },
-    { icone: 'times', titulo: 'Times', texto: 'O participante escolhe o time, e a arrecadação sai por time.' },
     { icone: 'mensagem', titulo: 'Três idiomas', texto: 'Português, inglês e espanhol para quem compra.' },
     { icone: 'folha', titulo: 'Sua marca', texto: 'Capa própria no e-mail e no ingresso.' },
     { icone: 'megafone', titulo: 'Avisos', texto: 'Atualizações por e-mail e notificação no app.' },
