@@ -4,6 +4,8 @@ import { Image } from 'astro:assets';
 import Onda from './Onda.astro';
 import type { ImageMetadata } from 'astro';
 import Formulario from './Formulario.astro';
+import Icone from './Icone.astro';
+import { whatsappLink } from '../config';
 import type { Item } from '../conteudo/tipos';
 import type { Publico } from '../config';
 
@@ -14,9 +16,12 @@ interface Props {
   itens?: Item[];
   formulario: string;
   mascote: ImageMetadata;
+  /** Mensagem pronta do botão de WhatsApp ao lado do formulário (sem ela, o botão não aparece) */
+  whatsapp?: string;
 }
 
 const { publico, titulo, lead, itens = [], formulario, mascote } = Astro.props;
+const whatsapp = Astro.props.whatsapp ? whatsappLink(Astro.props.whatsapp) : '';
 ---
 
 <section class="secao onda" id="contato" aria-labelledby="contato-titulo">
@@ -37,8 +42,28 @@ const { publico, titulo, lead, itens = [], formulario, mascote } = Astro.props;
           </ul>
         )
       }
+      {
+        whatsapp && (
+          <p class="contato__whats">
+            <span>Prefere conversar agora?</span>
+            <a class="botao botao--claro" href={whatsapp} target="_blank" rel="noopener">
+              <Icone nome="whatsapp" /> Chamar no WhatsApp
+            </a>
+          </p>
+        )
+      }
       <Image class="mascote" src={mascote} alt="" width={200} />
     </div>
     <Formulario publico={publico} titulo={formulario} />
   </div>
 </section>
+
+<style>
+  .contato__whats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 24px 0;
+  }
+</style>

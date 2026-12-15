@@ -17,6 +17,19 @@ export const rascunho = false;
 
 export const appLink = (pagina = '') => `${dugood.app}/${pagina}`;
 
+// Link do WhatsApp comercial com uma mensagem pronta (vazio se não houver número)
+export const whatsappLink = (mensagem = 'Olá, DuGood! Vim pelo site e quero saber mais.') =>
+  dugood.whatsapp ? `https://wa.me/${dugood.whatsapp}?text=${encodeURIComponent(mensagem)}` : '';
+
+// Eventos organizados por terceiros (empresas, produtoras, pessoas, times): taxa de administração
+// da DuGood sobre o valor bruto dos ingressos e produtos (a mesma do app, em Configurações >
+// Recebimento do organizador) e a parte mínima para as ONGs na venda com contribuição social.
+// Nos eventos que a própria ONG organiza, não há taxa da DuGood.
+export const taxaEventos = { dugood: '4%', ongMinima: '4%' };
+
+// Prazo de retorno a quem pede para organizar um evento (formulário e WhatsApp da página Eventos)
+export const retornoOrganizador = 'em até 1 dia útil';
+
 // Widget da ONG (o script mora no app: public/widget.js do repositório dugood). Na página Para ONGs, o exemplo
 // ao vivo mostra a página da Casa do Pequeno Cidadão (precisa ser ONG aprovada e não oculta no app).
 export const widget = {
@@ -67,11 +80,12 @@ export const interesses: Record<Publico, { id: string; texto: string }[]> = {
     { id: 'eventos', texto: 'Eventos com ingresso' },
     { id: 'recibos', texto: 'Recibos de incentivo fiscal' },
   ],
+  // Organizador: como o evento ajuda (os botões dos dois jeitos na página Eventos já marcam a opção)
   organizador: [
-    { id: 'competicao', texto: 'Corrida, torneio ou competição' },
-    { id: 'jantar', texto: 'Jantar, feijoada ou festa beneficente' },
-    { id: 'cultural', texto: 'Show ou evento cultural' },
-    { id: 'outro', texto: 'Outro tipo de evento' },
+    { id: 'venda', texto: 'Vender ingressos com uma parte para ONGs' },
+    { id: 'integral', texto: '100% das inscrições para uma ONG' },
+    { id: 'ong', texto: 'Sou uma ONG e quero fazer o meu evento' },
+    { id: 'conversar', texto: 'Ainda não sei, quero conversar' },
   ],
 };
 
