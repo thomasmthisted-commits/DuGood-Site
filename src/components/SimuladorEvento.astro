@@ -389,6 +389,83 @@ const voce = preco * (1 - (taxa + minimo) / 100);
   .sim__comparacao--dugood strong {
     color: var(--verde-escuro);
   }
+  /* Celular: campos lado a lado, atalhos numa linha e os três valores numa fileira */
+  @media (max-width: 640px) {
+    .sim {
+      padding: 20px 16px;
+      gap: 20px;
+    }
+    .sim__campos {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .sim label {
+      font-size: 0.84rem;
+    }
+    .sim input[type='number'] {
+      font-size: 1.05rem;
+      padding: 10px 12px;
+    }
+    .sim__moeda input[type='number'] {
+      padding-left: 38px;
+    }
+    .sim__moeda > span {
+      left: 12px;
+    }
+    .sim__marcas {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .sim__marcas button {
+      flex: 1 1 auto;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+    }
+    .sim__frase {
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+    .sim__valores {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 12px 0 18px;
+    }
+    .sim__valor {
+      padding: 10px 8px;
+      border-left: 0;
+      border-top: 3px solid var(--cinza-1);
+    }
+    .sim__valor--voce {
+      border-top-color: var(--verde-escuro);
+    }
+    .sim__valor--ong {
+      border-top-color: var(--verde);
+    }
+    .sim__valor dt {
+      font-size: 0.74rem;
+    }
+    .sim__valor dd {
+      font-size: 1.12rem;
+    }
+    .sim__valor span {
+      font-size: 0.7rem;
+      display: block;
+      line-height: 1.3;
+    }
+    .sim__comparacao {
+      margin-bottom: 18px;
+    }
+    .sim__comparacao div {
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .sim [data-enviar],
+    .sim .botao {
+      width: 100%;
+      justify-content: center;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .sim__parte {
       transition: none;

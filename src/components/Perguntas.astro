@@ -20,7 +20,7 @@ const { titulo, perguntas, nevoa = false } = Astro.props;
     <div class="faq" data-r>
       {
         perguntas.map((q, i) => (
-          <details open={perguntas.findIndex((o) => o.perfil === q.perfil) === i} data-caminho={q.perfil}>
+          <details open={q.perfil ? perguntas.findIndex((o) => o.perfil === q.perfil) === i : i === 0} data-caminho={q.perfil}>
             <summary>
               <h3>{q.p}</h3>
             </summary>

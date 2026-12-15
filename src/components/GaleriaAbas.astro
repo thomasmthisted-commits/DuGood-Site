@@ -47,6 +47,7 @@ const abas = Astro.props.abas.filter((a) => rascunho || print(a.print));
     {
       abas.map((a, i) => (
         <div role="tabpanel" id={`${id}-painel-${i}`} aria-labelledby={`${id}-aba-${i}`} class="galeria__tela" data-ativa={i === 0 ? '' : undefined}>
+          <p class="galeria__texto">{a.texto}</p>
           <Print nome={a.print} tipo="janela" revelar={false} alt={`${painel}: aba ${a.aba}`} pendente={a.pendente} />
         </div>
       ))
@@ -147,6 +148,57 @@ const abas = Astro.props.abas.filter((a) => rascunho || print(a.print));
       grid-template-columns: 300px 1fr;
       gap: 40px;
       align-items: start;
+    }
+  }
+  .galeria__texto {
+    display: none;
+  }
+  /* Celular: as abas viram uma fileira de botões que desliza, e o texto da aba ativa fica acima da tela */
+  @media (max-width: 899px) {
+    .galeria--js {
+      gap: 14px;
+    }
+    .galeria--js .galeria__abas {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 4px var(--gutter) 8px;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 85%, transparent);
+    }
+    .galeria--js .galeria__abas::-webkit-scrollbar {
+      display: none;
+    }
+    .galeria--js .galeria__abas button {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border-color: var(--linha);
+      background: var(--branco);
+      white-space: nowrap;
+    }
+    .galeria--js .galeria__abas button strong {
+      font-size: 0.92rem;
+    }
+    .galeria--js .galeria__abas button[aria-selected='true'] {
+      background: var(--verde-escuro);
+      border-color: var(--verde-escuro);
+      box-shadow: none;
+    }
+    .galeria--js .galeria__abas button[aria-selected='true'] strong {
+      color: #fff;
+    }
+    .galeria--js .galeria__abas button span {
+      display: none;
+    }
+    .galeria--js .galeria__texto {
+      display: block;
+      margin: 0 0 14px;
+      color: var(--tinta-suave);
+      font-size: 0.95rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

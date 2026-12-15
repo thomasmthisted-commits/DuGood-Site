@@ -784,4 +784,189 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     height: auto;
     margin-bottom: 16px;
   }
+
+  /* Celular: tudo mais compacto, para a página rolar menos */
+  @media (max-width: 640px) {
+    .perfil__opcoes {
+      display: flex;
+      width: 100%;
+    }
+    .perfil__opcao {
+      flex: 1 1 auto;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+    .telas :global(.telas__frente) {
+      width: 58%;
+      max-width: 210px;
+    }
+    :global(.heroi .heroi__mascote) {
+      width: 96px;
+    }
+
+    .tese {
+      gap: 10px;
+    }
+    .tese__item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 18px 16px;
+    }
+    .tese__item:hover {
+      transform: none;
+    }
+    .tese__icone {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      margin: 0;
+    }
+    .tese__num {
+      display: none;
+    }
+    .tese__item h3 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+    .tese__item p {
+      font-size: 0.92rem;
+    }
+
+    .garantias {
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 12px;
+      margin-top: 24px;
+    }
+    .garantias li {
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .garantias__icone {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+    }
+
+    .linha {
+      gap: 0;
+      margin-top: 28px;
+    }
+    .linha li {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      column-gap: 14px;
+      padding-bottom: 18px;
+    }
+    .linha li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 17px;
+      top: 40px;
+      bottom: 4px;
+      border-left: 2px dashed var(--verde-claro-2);
+    }
+    .linha__num {
+      grid-row: span 2;
+      width: 36px;
+      height: 36px;
+      font-size: 0.95rem;
+      margin: 0;
+      box-shadow: none;
+    }
+    .linha h3 {
+      font-size: 1rem;
+      margin: 6px 0 2px;
+    }
+    .linha p {
+      font-size: 0.9rem;
+    }
+    .plataforma {
+      margin-top: 40px;
+    }
+
+    .participante__du,
+    .ong__mascote {
+      width: 76px;
+    }
+    .leque {
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 8px var(--gutter) 16px;
+      scrollbar-width: none;
+    }
+    .leque::-webkit-scrollbar {
+      display: none;
+    }
+    .leque :global(.leque__tela) {
+      flex: 0 0 60%;
+    }
+
+    .incluso li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 8px;
+      row-gap: 4px;
+      align-items: center;
+      padding: 10px;
+    }
+    .incluso__icone {
+      grid-row: auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+    }
+    .incluso strong {
+      font-size: 0.88rem;
+      line-height: 1.2;
+    }
+    .incluso li > span:last-child {
+      grid-column: 1 / -1;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .decisao {
+      padding: 22px 18px;
+      gap: 14px;
+    }
+    .decisao__du {
+      width: 80px;
+    }
+    .decisao .botoes {
+      width: 100%;
+      display: grid;
+      gap: 8px;
+    }
+    .decisao .botao {
+      justify-content: center;
+      padding-inline: 10px;
+    }
+    .historia .mascote {
+      width: 84px;
+    }
+    .historia + :global(.cartoes) {
+      gap: 10px;
+    }
+    .historia + :global(.cartoes .cartao) {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 14px;
+    }
+    .historia + :global(.cartoes .cartao .icone) {
+      grid-row: span 2;
+      margin: 0;
+    }
+    .historia + :global(.cartoes .cartao h3) {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+    }
+    .historia + :global(.cartoes .cartao p) {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+  }
 </style>
