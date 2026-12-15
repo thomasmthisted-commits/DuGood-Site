@@ -10,7 +10,7 @@ import { fundadores } from '../config';
 import * as c from '../conteudo/sobre';
 import acenando from '../assets/mascotes/acenando.png';
 import celular from '../assets/mascotes/celular.png';
-import coracao from '../assets/mascotes/coracao.png';
+import emPe from '../assets/mascotes/em-pe.png';
 import presente from '../assets/mascotes/presente.png';
 import trofeu from '../assets/mascotes/trofeu.png';
 import abraco from '../assets/mascotes/abraco.png';
@@ -20,7 +20,7 @@ const fotos = import.meta.glob<{ default: ImageMetadata }>('../assets/fundadores
 // A mesma imagem da jornada da página Quem somos do app; o texto dela vai no alt e no .md
 const altJornada = `Jornada da DuGood: ${c.trajetoria.map((t) => `${t.quando}, ${t.titulo.toLowerCase()}: ${t.texto}`).join(' ')}`;
 const foto = (nome: string) => fotos[`../assets/fundadores/${nome}.jpg`]?.default;
-const mascotesEcossistema = [celular, coracao, presente];
+const mascotesEcossistema = [celular, emPe, presente];
 
 const pessoas = fundadores.map((f) => ({
   '@type': 'Person',

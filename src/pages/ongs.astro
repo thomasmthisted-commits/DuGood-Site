@@ -15,7 +15,7 @@ import { appLink, termosLink, widget as widgetConfig, widgetCodigo } from '../co
 import * as c from '../conteudo/ongs';
 import lupa from '../assets/mascotes/lupa.png';
 import trofeu from '../assets/mascotes/trofeu.png';
-import coracao from '../assets/mascotes/coracao.png';
+import emPe from '../assets/mascotes/em-pe.png';
 import acenando from '../assets/mascotes/acenando.png';
 
 const artigos = (await postsDaCategoria('para-ongs')).slice(0, 3);
@@ -139,7 +139,7 @@ const artigos = (await postsDaCategoria('para-ongs')).slice(0, 3);
       </div>
       <div class="destaque onda onda--cartao" data-r>
         <Onda sizes="(min-width: 900px) 560px, 100vw" />
-        <Image class="mascote destaque__mascote" src={coracao} alt="" width={120} />
+        <Image class="mascote destaque__mascote" src={emPe} alt="" width={120} />
         <h3>{c.incentivados.destaque.titulo}</h3>
         <p>{c.incentivados.destaque.texto}</p>
       </div>

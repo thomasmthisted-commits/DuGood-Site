@@ -46,7 +46,7 @@ export async function relacionados(post: Post, n = 3) {
 const mascotes = import.meta.glob<{ default: ImageMetadata }>('../assets/mascotes/*.png', { eager: true });
 const mascotePorTema: Record<CategoriaBlog, string> = {
   'incentivo-fiscal': 'presente',
-  'para-ongs': 'coracao',
+  'para-ongs': 'em-pe',
   sustentabilidade: 'joinha',
   'impacto-social': 'abraco',
   certificacoes: 'trofeu',
