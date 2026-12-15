@@ -43,7 +43,7 @@ const categorias = ['Educação', 'Saúde', 'Esportes', 'Crianças', 'Animais', 
 
   <h3>{titulo}</h3>
 
-  {curto && <p class="form__intro">Leva 30 segundos. Criamos a sua conta de organizador e falamos com você {retornoOrganizador}.</p>}
+  {curto && <p class="form__intro">Leva 30 segundos. Falamos com você {retornoOrganizador} e criamos o seu acesso.</p>}
 
   {
     !curto && (
@@ -174,7 +174,7 @@ const categorias = ['Educação', 'Saúde', 'Esportes', 'Crianças', 'Animais', 
     <span>Autorizo a DuGood a usar estes dados para entrar em contato comigo, conforme a <a href={privacidadeLink} target="_blank" rel="noopener">Política de Privacidade</a>.</span>
   </label>
 
-  <button class="botao" type="submit">{curto ? 'Quero criar minha conta de organizador' : 'Enviar'}</button>
+  <button class="botao" type="submit">{curto ? 'Quero fazer meu evento' : 'Enviar'}</button>
   <p class="form__status" role="status" aria-live="polite" data-status></p>
   <p class="form__alt">Se preferir, escreva para <a href={`mailto:${dugood.email}`}>{dugood.email}</a>.</p>
 </form>
@@ -183,7 +183,7 @@ const categorias = ['Educação', 'Saúde', 'Esportes', 'Crianças', 'Animais', 
   <h3>Recebemos seu contato!</h3>
   {
     curto ? (
-      <p>Vamos criar a sua conta de organizador e falar com você {retornoOrganizador} pelo WhatsApp ou e-mail que você informou.</p>
+      <p>Vamos falar com você {retornoOrganizador}, pelo WhatsApp ou e-mail que você informou, e criar o seu acesso.</p>
     ) : (
       <p>Obrigado pelo interesse. A equipe da DuGood vai responder em breve pelo e-mail ou WhatsApp que você informou.</p>
     )

@@ -1,0 +1,397 @@
+---
+// Simulador da página Eventos (caminho do organizador): o preço do ingresso, quantos vende e quanto
+// da venda vai para as ONGs (do mínimo até tudo). Mostra a divisão de cada ingresso numa barra que
+// se mexe junto, os totais e a comparação com a taxa de serviço comum. Sem JS, fica o exemplo com o
+// mínimo. "Quero fazer assim" leva ao formulário com a simulação na mensagem (evento dugood:mensagem).
+import { taxaEventos } from '../config';
+
+const { dugood: taxa, ongMinima: minimo, mercado } = taxaEventos;
+const maximo = 100 - taxa;
+const preco = 100;
+const quantidade = 300;
+const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v % 1 ? 2 : 0 });
+const voce = preco * (1 - (taxa + minimo) / 100);
+---
+
+<div class="sim" data-sim data-taxa={taxa} data-minimo={minimo} data-mercado={mercado}>
+  <div class="sim__controles">
+    <div class="sim__campos">
+      <label>
+        <span>Preço do ingresso</span>
+        <span class="sim__moeda">
+          <span aria-hidden="true">R$</span>
+          <input type="number" inputmode="decimal" min="1" max="100000" step="1" value={preco} data-preco aria-label="Preço do ingresso em reais" />
+        </span>
+      </label>
+      <label>
+        <span>Ingressos vendidos</span>
+        <input type="number" inputmode="numeric" min="1" max="1000000" step="1" value={quantidade} data-quantidade />
+      </label>
+    </div>
+
+    <label class="sim__faixa">
+      <span class="sim__faixa-topo">
+        <span>Quanto da venda vai para as ONGs</span>
+        <output data-ong-pct>{minimo}%</output>
+      </span>
+      <input type="range" min={minimo} max={maximo} step="1" value={minimo} data-ong aria-describedby="sim-dica" />
+      <span class="sim__marcas" aria-hidden="true">
+        <button type="button" data-atalho={minimo}>Mínimo: {minimo}%</button>
+        <button type="button" data-atalho="10">10%</button>
+        <button type="button" data-atalho="25">25%</button>
+        <button type="button" data-atalho="50">Metade</button>
+        <button type="button" data-atalho={maximo}>Tudo</button>
+      </span>
+      <small id="sim-dica">Arraste para escolher. O mínimo é {minimo}%, e você pode ir até tudo.</small>
+    </label>
+  </div>
+
+  <div class="sim__resultado" aria-live="polite">
+    <p class="sim__frase" data-frase>
+      No mínimo, <strong>{taxa + minimo}% saem do ingresso, e metade disso vira doação.</strong>
+    </p>
+
+    <p class="sim__legenda">Em cada ingresso de <span data-preco-txt>{brl(preco)}</span></p>
+    <div class="sim__barra" role="img" aria-label="Divisão de cada ingresso" data-barra>
+      <span class="sim__parte sim__parte--voce" style={`flex-basis: ${100 - taxa - minimo}%`} data-parte="voce"></span>
+      <span class="sim__parte sim__parte--ong" style={`flex-basis: ${minimo}%`} data-parte="ong"></span>
+      <span class="sim__parte sim__parte--dugood" style={`flex-basis: ${taxa}%`} data-parte="dugood"></span>
+    </div>
+
+    <dl class="sim__valores">
+      <div class="sim__valor sim__valor--voce">
+        <dt>Para você</dt>
+        <dd data-voce>{brl(voce)}</dd>
+        <span data-voce-total>{brl(voce * quantidade)} no total</span>
+      </div>
+      <div class="sim__valor sim__valor--ong">
+        <dt>Para as ONGs</dt>
+        <dd data-ong-valor>{brl((preco * minimo) / 100)}</dd>
+        <span data-ong-total>{brl(((preco * minimo) / 100) * quantidade)} em doações</span>
+      </div>
+      <div class="sim__valor">
+        <dt>Para a DuGood</dt>
+        <dd data-dugood>{brl((preco * taxa) / 100)}</dd>
+        <span>{taxa}%, com tudo incluído</span>
+      </div>
+    </dl>
+
+    <div class="sim__comparacao">
+      <div>
+        <span>Plataforma de ingressos comum</span>
+        <strong data-mercado-txt>{brl((preco * mercado) / 100)} de taxa, {brl(0)} para uma causa</strong>
+      </div>
+      <div class="sim__comparacao--dugood">
+        <span>Na DuGood</span>
+        <strong data-dugood-txt>{brl((preco * taxa) / 100)} de taxa, {brl((preco * minimo) / 100)} para a causa</strong>
+      </div>
+    </div>
+
+    <a class="botao" href="#contato" data-sim-enviar>Quero fazer assim</a>
+  </div>
+</div>
+
+<script>
+  const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: Number.isInteger(Math.round(v * 100) / 100) ? 0 : 2 });
+  const num = (v: number) => v.toLocaleString('pt-BR');
+
+  for (const sim of document.querySelectorAll<HTMLElement>('[data-sim]')) {
+    const taxa = Number(sim.dataset.taxa);
+    const minimo = Number(sim.dataset.minimo);
+    const mercado = Number(sim.dataset.mercado);
+    const $ = <T extends HTMLElement>(s: string) => sim.querySelector<T>(s)!;
+    const preco = $<HTMLInputElement>('[data-preco]');
+    const qtd = $<HTMLInputElement>('[data-quantidade]');
+    const ong = $<HTMLInputElement>('[data-ong]');
+    const maximo = Number(ong.max);
+
+    const atualizar = () => {
+      const p = Math.max(0, Number(preco.value) || 0);
+      const q = Math.max(0, Math.round(Number(qtd.value) || 0));
+      const pct = Number(ong.value);
+      const vOng = (p * pct) / 100;
+      const vDuGood = (p * taxa) / 100;
+      const vVoce = p - vOng - vDuGood;
+
+      ong.style.setProperty('--progresso', `${((pct - minimo) / (maximo - minimo)) * 100}%`);
+      $('[data-ong-pct]').textContent = pct >= maximo ? 'Tudo' : `${pct}%`;
+      $<HTMLElement>('[data-parte="voce"]').style.flexBasis = `${100 - pct - taxa}%`;
+      $<HTMLElement>('[data-parte="ong"]').style.flexBasis = `${pct}%`;
+      $('[data-preco-txt]').textContent = brl(p);
+      $('[data-voce]').textContent = brl(vVoce);
+      $('[data-voce-total]').textContent = `${brl(vVoce * q)} no total`;
+      $('[data-ong-valor]').textContent = brl(vOng);
+      $('[data-ong-total]').textContent = `${brl(vOng * q)} em doações`;
+      $('[data-dugood]').textContent = brl(vDuGood);
+      $('[data-mercado-txt]').textContent = `${brl((p * mercado) / 100)} de taxa, ${brl(0)} para uma causa`;
+      $('[data-dugood-txt]').textContent = `${brl(vDuGood)} de taxa, ${brl(vOng)} para a causa`;
+
+      const frase = $('[data-frase]');
+      if (pct <= minimo) frase.innerHTML = `No mínimo, <strong>${taxa + minimo}% saem do ingresso, e metade disso vira doação.</strong>`;
+      else if (pct >= maximo) frase.innerHTML = `<strong>Evento beneficente: tudo vai para a causa,</strong> menos os ${taxa}% da DuGood.`;
+      else frase.innerHTML = `<strong>${brl(vOng * q)} para a causa</strong> com ${num(q)} ingressos, e a taxa da DuGood continua ${taxa}%.`;
+
+      for (const b of sim.querySelectorAll<HTMLButtonElement>('[data-atalho]')) b.toggleAttribute('data-ativo', Number(b.dataset.atalho) === pct);
+      return { p, q, pct, vOng, vVoce };
+    };
+
+    for (const campo of [preco, qtd, ong]) campo.addEventListener('input', atualizar);
+    for (const b of sim.querySelectorAll<HTMLButtonElement>('[data-atalho]')) {
+      b.addEventListener('click', () => {
+        ong.value = b.dataset.atalho!;
+        atualizar();
+      });
+    }
+
+    // Leva a simulação para a mensagem do formulário
+    $('[data-sim-enviar]').addEventListener('click', () => {
+      const { p, q, pct } = atualizar();
+      for (const id of ['venda', 'integral']) {
+        const caixa = document.querySelector<HTMLInputElement>(`[data-form-contato] [data-interesse-id="${id}"]`);
+        if (caixa) caixa.checked = false;
+      }
+      const parte = pct >= maximo ? 'tudo para a causa (evento beneficente)' : `${pct}% para as ONGs`;
+      document.dispatchEvent(
+        new CustomEvent('dugood:mensagem', {
+          detail: { texto: `Simulação no site: ingresso de ${brl(p)}, ${num(q)} ingressos, ${parte}.`, interesses: [pct >= maximo ? 'integral' : 'venda'] },
+        }),
+      );
+    });
+
+    atualizar();
+  }
+</script>
+
+<style>
+  .sim {
+    display: grid;
+    gap: clamp(24px, 4vw, 48px);
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: clamp(24px, 4vw, 40px);
+  }
+  @media (min-width: 960px) {
+    .sim {
+      grid-template-columns: 0.9fr 1.1fr;
+      align-items: start;
+    }
+  }
+  .sim label {
+    display: grid;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .sim__campos {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    margin-bottom: 32px;
+  }
+  .sim input[type='number'] {
+    width: 100%;
+    font: 600 1.15rem/1.4 var(--texto);
+    color: var(--tinta);
+    background: var(--nevoa);
+    border: 1px solid var(--cinza-1);
+    border-radius: var(--raio-p);
+    padding: 12px 14px;
+  }
+  .sim__moeda {
+    position: relative;
+  }
+  .sim__moeda > span {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--tinta-fraca);
+    font-weight: 600;
+  }
+  .sim__moeda input[type='number'] {
+    padding-left: 44px;
+  }
+  .sim input:focus-visible {
+    outline: none;
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px var(--verde-claro);
+  }
+  .sim__faixa-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .sim__faixa output {
+    font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1 var(--titulo);
+    color: var(--verde-texto);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Faixa: verde até o ponto escolhido */
+  .sim input[type='range'] {
+    --progresso: 0%;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    margin: 12px 0 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--verde) var(--progresso), var(--nevoa) var(--progresso));
+    border: 1px solid var(--linha);
+    cursor: pointer;
+  }
+  .sim input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--verde-escuro);
+    border: 4px solid var(--branco);
+    box-shadow: 0 2px 8px rgb(23 36 28 / 0.3);
+    transition: transform 0.15s;
+  }
+  .sim input[type='range']::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--verde-escuro);
+    border: 4px solid var(--branco);
+    box-shadow: 0 2px 8px rgb(23 36 28 / 0.3);
+  }
+  .sim input[type='range']:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  .sim input[type='range']:focus-visible {
+    outline: 3px solid var(--verde-claro-2);
+    outline-offset: 4px;
+  }
+  .sim__marcas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sim__marcas button {
+    font: 500 0.85rem/1 var(--texto);
+    color: var(--tinta-suave);
+    background: var(--nevoa);
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .sim__marcas button:hover,
+  .sim__marcas button[data-ativo] {
+    background: var(--verde-claro);
+    border-color: var(--verde-claro-2);
+    color: var(--verde-escuro);
+  }
+  .sim small {
+    font-weight: 400;
+    color: var(--tinta-fraca);
+    font-size: 0.82rem;
+  }
+  .sim__frase {
+    margin: 0 0 20px;
+    font-size: 1.1rem;
+    color: var(--tinta-suave);
+  }
+  .sim__frase strong {
+    color: var(--verde-escuro);
+  }
+  .sim__legenda {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--tinta-fraca);
+  }
+  .sim__barra {
+    display: flex;
+    height: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--nevoa);
+  }
+  .sim__parte {
+    transition: flex-basis 0.35s var(--curva);
+    min-width: 0;
+  }
+  .sim__parte--voce {
+    background: var(--verde-escuro);
+  }
+  .sim__parte--ong {
+    background: var(--verde);
+  }
+  .sim__parte--dugood {
+    background: var(--cinza-1);
+  }
+  .sim__valores {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    margin: 16px 0 24px;
+  }
+  .sim__valor {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: var(--raio-p);
+    border-left: 4px solid var(--cinza-1);
+    background: var(--nevoa);
+  }
+  .sim__valor--voce {
+    border-left-color: var(--verde-escuro);
+  }
+  .sim__valor--ong {
+    border-left-color: var(--verde);
+    background: var(--verde-claro);
+  }
+  .sim__valor dt {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--tinta-suave);
+  }
+  .sim__valor dd {
+    margin: 4px 0 2px;
+    font: 700 clamp(1.3rem, 2.4vw, 1.6rem)/1.15 var(--titulo);
+    color: var(--verde-escuro);
+    font-variant-numeric: tabular-nums;
+  }
+  .sim__valor span {
+    font-size: 0.8rem;
+    color: var(--tinta-fraca);
+  }
+  .sim__comparacao {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .sim__comparacao div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+    font-size: 0.92rem;
+  }
+  .sim__comparacao span {
+    color: var(--tinta-suave);
+  }
+  .sim__comparacao strong {
+    color: var(--tinta-suave);
+  }
+  .sim__comparacao .sim__comparacao--dugood {
+    border-color: var(--verde-claro-2);
+    background: var(--verde-claro);
+  }
+  .sim__comparacao--dugood strong {
+    color: var(--verde-escuro);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sim__parte {
+      transition: none;
+    }
+  }
+</style>

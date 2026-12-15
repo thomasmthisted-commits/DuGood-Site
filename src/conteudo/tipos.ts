@@ -16,6 +16,8 @@ export interface ItemIcone extends Item {
 export interface Pergunta {
   p: string;
   r: string;
+  /** Página com caminhos por perfil (Eventos): a pergunta aparece só no caminho escolhido */
+  perfil?: string;
 }
 
 export interface Aba {

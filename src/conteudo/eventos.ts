@@ -2,7 +2,16 @@ import type { Aba, Item, ItemIcone, Pagina, Secao } from './tipos';
 import { cabecalho, juntar, lista, numerada, perguntas, secao } from '../lib/markdown';
 import { taxaEventos, retornoOrganizador } from '../config';
 
-const { dugood: taxaDuGood, ongMinima } = taxaEventos;
+const taxaDuGood = `${taxaEventos.dugood}%`;
+const ongMinima = `${taxaEventos.ongMinima}%`;
+const minimoTotal = `${taxaEventos.dugood + taxaEventos.ongMinima}%`;
+
+/** Os dois caminhos da página: quem organiza o evento */
+export const perfis = [
+  { id: 'organizador', botao: 'Sou organizador, empresa ou produtora', curto: 'Organizador ou empresa', texto: `Taxa de ${taxaDuGood} e pelo menos ${ongMinima} para a causa.` },
+  { id: 'ong', botao: 'Sou uma ONG', curto: 'ONG', texto: 'Evento beneficente sem taxa da DuGood.' },
+] as const;
+export type Perfil = (typeof perfis)[number]['id'];
 
 export const pagina: Pagina = {
   rota: '/eventos',
@@ -18,93 +27,113 @@ export const pagina: Pagina = {
   },
   perguntas: [
     {
+      perfil: 'organizador',
       p: 'Quanto custa vender ingressos pela DuGood?',
-      r: `Nos eventos organizados por empresas, produtoras, pessoas, times ou coletivos, a DuGood cobra ${taxaDuGood} do valor bruto dos ingressos e produtos, com tudo incluído: lotes, portaria, painel, avisos, sorteios e relatórios, sem plano pago. Além disso, incidem as tarifas do Pix ou do cartão (Stripe), e você escolhe em cada evento se fica com elas ou se o comprador paga. Se a organizadora for a própria ONG, não há taxa da DuGood.`,
+      r: `A DuGood cobra ${taxaDuGood} do valor bruto dos ingressos e produtos, com tudo incluído: lotes, portaria, painel, avisos, sorteios e relatórios, sem plano pago. Em troca, pelo menos ${ongMinima} de cada venda vai para uma ONG que você escolhe: no mínimo, ${minimoTotal} saem do ingresso, e metade disso vira doação. Incidem também as tarifas do Pix ou do cartão (Stripe), e você escolhe em cada evento se fica com elas ou se o comprador paga.`,
     },
     {
-      p: 'Quanto vai para a ONG?',
-      r: `Na venda em seu nome, você define o percentual de cada ONG, a partir de ${ongMinima} do valor, para até cinco ONGs, em todos os ingressos e produtos ou só em alguns. A doação extra que o comprador quiser fazer vai 100% para a causa. Num ingresso de R$ 100, por exemplo, com ${ongMinima} para a ONG e a tarifa paga pelo comprador: R$ 92 para você, R$ 4 para a ONG e R$ 4 para a DuGood.`,
+      perfil: 'organizador',
+      p: 'Quanto eu preciso doar?',
+      r: `No mínimo ${ongMinima} do valor de cada ingresso ou produto, e daí para cima você escolhe: 10%, 30%, metade ou tudo, para até cinco ONGs, em todos os itens ou só em alguns. A doação extra que o comprador quiser fazer vai 100% para a causa. Num ingresso de R$ 100 com o mínimo e a tarifa paga pelo comprador: R$ 92 para você, R$ 4 para a ONG e R$ 4 para a DuGood.`,
     },
     {
-      p: 'E se eu quiser doar 100% das inscrições?',
-      r: `Também dá. No evento beneficente, cada inscrição é uma doação cobrada direto na conta da ONG escolhida. Quando quem organiza é uma empresa, uma pessoa ou outro terceiro, a DuGood fica com ${taxaDuGood} do valor; quando é a própria ONG, não há taxa da DuGood. Nos dois casos incidem as tarifas do meio de pagamento, que o participante pode cobrir.`,
+      perfil: 'organizador',
+      p: 'E se eu quiser doar tudo?',
+      r: `Dá. No evento beneficente, cada inscrição é uma doação cobrada direto na conta da ONG escolhida, e a DuGood fica com os ${taxaDuGood}. Incidem as tarifas do meio de pagamento, que o participante pode cobrir.`,
     },
     {
+      perfil: 'organizador',
       p: 'O dinheiro dos ingressos cai na minha conta?',
-      r: 'Cai. Na venda em seu nome, você recebe por uma conta Stripe própria, no seu CPF ou CNPJ, e o comprovante sai no seu nome. A DuGood separa e repassa a cada ONG a parte dela, e você escolhe se o saldo vai para o banco todo dia, toda semana, todo mês ou quando pedir.',
+      r: 'Cai. Você recebe por uma conta Stripe própria, no seu CPF ou CNPJ, e o comprovante sai no seu nome. A DuGood separa e repassa a cada ONG a parte dela, e você escolhe se o saldo vai para o banco todo dia, toda semana, todo mês ou quando pedir.',
     },
     {
+      perfil: 'organizador',
       p: 'Como escolho a ONG?',
       r: 'Numa lista de ONGs parceiras já aprovadas pela DuGood, com a causa e a cidade de cada uma. Cada ONG vê exatamente o que vai receber e aprova a parceria antes de o evento ir ao ar; se uma recusar, dá para convidar outra.',
     },
     {
+      perfil: 'organizador',
       p: 'Meu evento é pequeno. Vale a pena?',
       r: 'Vale. A DuGood funciona do mesmo jeito para um jantar entre amigos e para um evento de 20 mil pessoas: sem mensalidade e sem plano pago, você só paga quando vende.',
     },
     {
-      p: 'Como funcionam o ingresso e a portaria?',
-      r: 'Cada participante recebe o próprio ingresso com QR Code por e-mail, em PDF e na carteira do celular. Na entrada, a sua equipe escaneia pelo celular, sem aparelho extra, e um ingresso usado não passa duas vezes. A lista de inscritos sai em PDF para o plano B.',
+      perfil: 'ong',
+      p: 'A ONG paga alguma taxa para fazer um evento?',
+      r: 'Não. Nos eventos que a própria ONG organiza, a DuGood não cobra taxa sobre as inscrições nem pelas ferramentas. Incidem só as tarifas do Pix ou do cartão (Stripe), e a ONG pode deixar que o participante cubra essas tarifas.',
     },
     {
-      p: 'Como eu começo?',
-      r: `Preencha o formulário curto desta página ou chame no WhatsApp. A DuGood cria a sua conta de organizador, fala com você ${retornoOrganizador} e ajuda a montar o primeiro evento e a escolher a ONG.`,
+      perfil: 'ong',
+      p: 'Para onde vai o dinheiro das inscrições?',
+      r: 'Para a conta da ONG: cada inscrição é uma doação, e quem se inscreve pode doar a mais. O ingresso com QR Code chega por e-mail, e a entrada é validada pelo celular.',
+    },
+    {
+      perfil: 'ong',
+      p: 'Um organizador pode fazer um evento em favor da minha ONG?',
+      r: 'Pode. Empresas, produtoras e pessoas escolhem ONGs aprovadas pela DuGood e destinam a elas uma parte de cada venda. A ONG vê exatamente o que vai receber e aprova antes de o evento ir ao ar; a DuGood repassa a parte dela automaticamente, e a ONG ganha novos doadores.',
+    },
+    {
+      perfil: 'ong',
+      p: 'Minha ONG ainda não está na DuGood. Como começo?',
+      r: `Preencha o formulário desta página ou chame no WhatsApp. A DuGood fala com você ${retornoOrganizador}, faz o cadastro da ONG e ajuda a montar o primeiro evento.`,
+    },
+    {
+      p: 'Como funcionam o ingresso e a portaria?',
+      r: 'Cada participante recebe o próprio ingresso com QR Code por e-mail, em PDF e na carteira do celular. Na entrada, a equipe escaneia pelo celular, sem aparelho extra, e um ingresso usado não passa duas vezes. A lista de inscritos sai em PDF para o plano B.',
     },
   ],
 };
 
 export const heroi = {
-  rotulo: 'Para organizadores de eventos',
+  rotulo: 'Eventos sociais',
   titulo: 'Seu evento com impacto social em cada ingresso.',
-  lead: `Ingressos, lotes, portaria e financeiro num lugar só, por ${taxaDuGood}. E uma parte de cada venda vai para uma ONG que você escolhe.`,
+  lead: 'Ingressos, lotes, portaria e financeiro num lugar só, com uma causa em cada venda.',
+  leads: {
+    organizador: `Para organizadores, empresas e produtoras: taxa de ${taxaDuGood}, e você escolhe quanto da venda vai para uma ONG, a partir de ${ongMinima}. Ingressos, lotes, portaria e financeiro num lugar só.`,
+    ong: 'Para ONGs: o evento beneficente sem taxa da DuGood. Cada inscrição é uma doação para a sua ONG, com ingresso por QR Code e check-in pelo celular.',
+  } satisfies Record<Perfil, string>,
+  pergunta: 'Quem vai organizar o evento?',
 };
 
-/** A taxa: o exemplo de um ingresso de R$ 100 e a comparação com a taxa de serviço comum */
-export const taxa: Secao & {
-  exemplo: { valor: string; titulo: string; texto: string }[];
-  comparacao: { nome: string; valor: string; texto: string; partes: { rotulo: string; largura: number }[] }[];
-  nota: string;
-  ong: Item;
-} = {
+/** Organizador: a taxa e o simulador de quanto vai para a causa */
+export const taxa: Secao & { destaques: Item[]; garantias: Item[]; nota: string } = {
   rotulo: 'Quanto custa',
-  titulo: `${taxaDuGood} para a DuGood. ${ongMinima} para a causa.`,
-  lead: 'Em muitas plataformas de ingressos, a taxa de serviço fica perto de 10% por ingresso, e nada disso vai para uma causa. Na DuGood, a taxa é menor e uma parte da venda vira doação com o nome do seu evento.',
-  exemplo: [
-    { valor: 'R$ 92', titulo: 'Para você', texto: 'Direto na sua conta, a cada venda.' },
-    { valor: 'R$ 4', titulo: 'Para a ONG', texto: 'Que você escolheu. E você pode dar mais.' },
-    { valor: 'R$ 4', titulo: 'Para a DuGood', texto: 'A plataforma completa, sem plano pago.' },
-  ],
-  comparacao: [
-    { nome: 'Taxa de serviço comum', valor: 'R$ 10 para a plataforma', texto: 'Cerca de 10% por ingresso. Nada vai para uma causa.', partes: [{ rotulo: 'plataforma', largura: 10 }] },
-    { nome: 'DuGood', valor: 'R$ 4 para a DuGood e R$ 4 para a ONG', texto: 'Menos da metade para a plataforma, e outra parte vira doação.', partes: [{ rotulo: 'DuGood', largura: 4 }, { rotulo: 'ONG', largura: 4 }] },
-  ],
-  nota: 'Num ingresso de R$ 100, com a parte mínima para a ONG. Você escolhe em cada evento se a tarifa do Pix ou do cartão (Stripe) fica com você ou se o comprador paga; no exemplo, ele paga.',
-  ong: { titulo: 'É uma ONG?', texto: 'Nos eventos que a própria ONG organiza, não há taxa da DuGood: incidem só as tarifas do meio de pagamento, que o participante pode cobrir.' },
-};
-
-/** Os dois jeitos de ter uma causa no evento */
-export const modelos: Secao & { itens: (Item & { rotulo: string; interesse: string })[]; garantias: Item[] } = {
-  rotulo: 'Para onde vai o dinheiro',
-  titulo: 'Dois jeitos de ter uma causa no seu evento.',
-  lead: 'Escolha no próprio evento como ele ajuda: uma parte de cada venda ou toda a inscrição como doação.',
-  itens: [
-    {
-      rotulo: 'Uma parte para ONGs',
-      titulo: 'A venda é sua, com uma parte para a causa',
-      texto: `Você vende ingressos e produtos em seu nome e define o percentual de até cinco ONGs, a partir de ${ongMinima}, em todos ou só em alguns itens. O dinheiro cai na sua conta e a DuGood repassa a parte de cada ONG. Taxa da DuGood: ${taxaDuGood}.`,
-      interesse: 'venda',
-    },
-    {
-      rotulo: '100% para uma ONG',
-      titulo: 'O evento beneficente',
-      texto: `Cada inscrição é uma doação, cobrada direto na conta da ONG. Organizado por uma empresa, uma pessoa ou outro terceiro, a DuGood fica com ${taxaDuGood}; organizado pela própria ONG, sem taxa da DuGood.`,
-      interesse: 'integral',
-    },
+  titulo: `Taxa de ${taxaDuGood}. E você escolhe quanto doa.`,
+  lead: `Em muitas plataformas de ingressos, a taxa de serviço fica perto de ${taxaEventos.mercado}% e nada vai para uma causa. Na DuGood, a taxa é ${taxaDuGood} e pelo menos ${ongMinima} de cada venda vai para uma ONG: no mínimo, ${minimoTotal} saem do ingresso, e metade disso vira doação. Daí para cima, quem decide é você.`,
+  destaques: [
+    { titulo: `${taxaDuGood} para a DuGood`, texto: 'A plataforma completa, sem mensalidade nem plano pago.' },
+    { titulo: `A partir de ${ongMinima} para a causa`, texto: 'Para até cinco ONGs, em todos os ingressos ou só em alguns. Até tudo, se quiser.' },
+    { titulo: 'O resto é seu', texto: 'Direto na sua conta, a cada venda, com o comprovante no seu nome.' },
   ],
   garantias: [
     { titulo: 'Cada ONG aprova.', texto: 'A parceria só vale depois que ela aprova, vendo exatamente o que vai receber.' },
     { titulo: 'Repasse automático.', texto: 'A DuGood transfere a parte de cada ONG. Você não repassa nada.' },
     { titulo: 'Quem compra, vê.', texto: 'Na página do evento, quanto vai para cada instituição.' },
     { titulo: 'Novos doadores para a ONG,', texto: 'que passa a divulgar o seu evento para a rede dela.' },
+  ],
+  nota: 'Simulação sem as tarifas do Pix ou do cartão (Stripe): em cada evento você escolhe se fica com elas ou se o comprador paga. A doação extra de quem compra vai 100% para a causa, além da parte que você definir.',
+};
+
+/** ONG: o evento beneficente sem taxa */
+export const ong: Secao & { itens: Item[]; parceria: Item; passos: Item[] } = {
+  rotulo: 'Para ONGs',
+  titulo: 'Taxa zero no evento da sua ONG.',
+  lead: 'A ONG cria o evento direto no painel dela, e cada inscrição é uma doação para a ONG. A DuGood não cobra taxa sobre as inscrições nem pelas ferramentas.',
+  itens: [
+    { titulo: 'Sem taxa da DuGood.', texto: 'Incidem só as tarifas do Pix ou do cartão (Stripe), que a ONG pode deixar o participante cobrir.' },
+    { titulo: 'A inscrição é a doação,', texto: 'com doação mínima, meta de arrecadação e a doação extra de quem quiser dar mais.' },
+    { titulo: 'Ingressos, lotes e produtos,', texto: 'com o ingresso por QR Code no e-mail e o check-in pelo celular da equipe.' },
+    { titulo: 'Times, sorteios e avisos', texto: 'para engajar quem se inscreve, do primeiro inscrito ao último check-in.' },
+    { titulo: 'Vitrine no app:', texto: 'o evento aparece em Eventos Beneficentes para os doadores da DuGood e tem link próprio para divulgar.' },
+  ],
+  parceria: {
+    titulo: 'Eventos de terceiros em favor da sua ONG.',
+    texto: 'Empresas, produtoras e organizadores escolhem ONGs aprovadas pela DuGood e destinam a elas uma parte de cada venda. A sua ONG vê exatamente o que vai receber, aprova antes de o evento ir ao ar, recebe o repasse automático e ganha novos doadores.',
+  },
+  passos: [
+    { titulo: 'Fale com a DuGood', texto: `Pelo formulário ou pelo WhatsApp. Falamos com você ${retornoOrganizador} e cadastramos a ONG, se ela ainda não estiver na DuGood.` },
+    { titulo: 'Crie o evento no painel', texto: 'Data, local, ingressos, doação mínima e meta, com fotos e descrição.' },
+    { titulo: 'Inscrições abertas', texto: 'Cada inscrição gera um ingresso com QR Code no e-mail de confirmação.' },
+    { titulo: 'Check-in na entrada', texto: 'O celular lê o ingresso e confirma a presença, com o histórico de todas as validações.' },
   ],
 };
 
@@ -280,9 +309,11 @@ export const painel: Secao & { abas: Aba[] } = {
 };
 
 /** Tudo o que está incluso na taxa */
-export const incluso: Secao & { itens: ItemIcone[] } = {
+export const incluso: Secao & { rotuloOng: string; itens: ItemIcone[] } = {
   rotulo: `Tudo incluso nos ${taxaDuGood}`,
   titulo: 'Uma plataforma completa, sem plano pago.',
+  // No caminho da ONG, o mesmo pacote sai sem custo
+  rotuloOng: 'Tudo incluso, sem custo',
   itens: [
     { icone: 'calendario', titulo: 'Lotes e estoque', texto: 'Até 20 lotes por ingresso, por data ou quantidade.' },
     { icone: 'presente', titulo: 'Produtos', texto: 'Camiseta, kit, estacionamento junto do ingresso.' },
@@ -313,38 +344,35 @@ export const outros: ItemIcone[] = [
 
 export const contato = {
   titulo: 'Vamos fazer o seu evento valer mais?',
-  lead: `Deixe só o básico: criamos a sua conta de organizador e falamos com você ${retornoOrganizador}, pelo WhatsApp ou pelo e-mail, para montar o primeiro evento e escolher a ONG.`,
+  lead: `Deixe só o básico: falamos com você ${retornoOrganizador}, pelo WhatsApp ou pelo e-mail, criamos o seu acesso e ajudamos a montar o primeiro evento.`,
   itens: [
     { titulo: 'Sem mensalidade:', texto: 'você só paga quando vende.' },
     { titulo: 'Ajuda para montar', texto: 'o primeiro evento, do ingresso à portaria.' },
-    { titulo: 'ONGs já aprovadas', texto: 'para você escolher, se ainda não tiver uma.' },
+    { titulo: 'ONGs já aprovadas', texto: 'para os organizadores escolherem.' },
   ] as Item[],
-  formulario: 'Quero vender ingressos com a DuGood',
+  formulario: 'Quero fazer meu evento na DuGood',
   whatsapp: 'Olá, DuGood! Quero organizar um evento com vocês.',
 };
 
 export const markdown = (site: URL | undefined) =>
   juntar(
     cabecalho(pagina, site),
-    secao(
-      taxa.titulo,
-      taxa.lead,
-      'Num ingresso de R$ 100, na DuGood:',
-      lista(taxa.exemplo.map((e) => ({ titulo: `${e.valor} ${e.titulo.replace(/^Para/, 'para')}:`, texto: e.texto }))),
-      taxa.nota,
-      `**${taxa.ong.titulo}** ${taxa.ong.texto}`,
-    ),
-    secao(modelos.titulo, modelos.lead, lista(modelos.itens.map((i) => ({ titulo: `${i.rotulo}: ${i.titulo.toLowerCase()}.`, texto: i.texto }))), lista(modelos.garantias)),
-    secao(solidario.titulo, solidario.lead, `Como é hoje: ${solidario.hoje}`, `Com a DuGood: ${solidario.dugood}`, lista(solidario.ganhos), `Quem pode organizar: ${solidario.quem.join(', ').toLowerCase()}.`),
+    secao(`Para organizadores, empresas e produtoras: ${taxa.titulo.toLowerCase()}`, taxa.lead, lista(taxa.destaques.map((d) => ({ titulo: `${d.titulo}:`, texto: d.texto }))), 'Exemplos num ingresso de R$ 100, sem as tarifas do meio de pagamento:', lista([
+      `Com o mínimo (${ongMinima} para a causa): R$ 92 para o organizador, R$ 4 para a ONG e R$ 4 para a DuGood.`,
+      'Com 20% para a causa: R$ 76 para o organizador, R$ 20 para as ONGs e R$ 4 para a DuGood.',
+      `Em muitas plataformas de ingressos: cerca de R$ ${taxaEventos.mercado} de taxa e nada para uma causa.`,
+    ]), taxa.nota, lista(taxa.garantias)),
     secao(instituicoes.titulo, lista(instituicoes.itens)),
     secao(montar.titulo, lista(montar.itens)),
-    secao(passos.titulo, passos.lead, numerada(passos.itens)),
+    secao(`Passo a passo do organizador: ${passos.titulo.toLowerCase()}`, passos.lead, numerada(passos.itens)),
+    secao(`${ong.rotulo}: ${ong.titulo.toLowerCase()}`, ong.lead, lista(ong.itens), `**${ong.parceria.titulo}** ${ong.parceria.texto}`, numerada(ong.passos)),
+    secao(solidario.titulo, solidario.lead, `Como é hoje: ${solidario.hoje}`, `Com a DuGood: ${solidario.dugood}`, lista(solidario.ganhos), `Quem pode organizar: ${solidario.quem.join(', ').toLowerCase()}.`),
     secao(participante.titulo, participante.lead),
     secao(personalize.titulo, personalize.lead, lista(personalize.abas.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })))),
     secao(portaria.titulo, portaria.lead, lista(portaria.itens)),
     secao(financeiro.titulo, lista(financeiro.itens)),
     secao(painel.titulo, painel.lead ?? '', lista(painel.abas.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })))),
-    secao(`${incluso.rotulo}: ${incluso.titulo.toLowerCase()}`, lista(incluso.itens.map((i) => ({ titulo: `${i.titulo}:`, texto: i.texto })))),
+    secao(`${incluso.rotulo} (para ONGs, sem custo): ${incluso.titulo.toLowerCase()}`, lista(incluso.itens.map((i) => ({ titulo: `${i.titulo}:`, texto: i.texto })))),
     secao(historia.titulo, historia.lead),
     perguntas(pagina.perguntas),
     secao('Contato', `${contato.lead} Formulário em ${new URL('/eventos#contato', site).href}.`),

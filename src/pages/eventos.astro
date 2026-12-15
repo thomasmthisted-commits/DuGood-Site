@@ -9,10 +9,11 @@ import Perguntas from '../components/Perguntas.astro';
 import LeiaTambem from '../components/LeiaTambem.astro';
 import Icone from '../components/Icone.astro';
 import Onda from '../components/Onda.astro';
+import SimuladorEvento from '../components/SimuladorEvento.astro';
 import { posts } from '../lib/blog';
 import Contato from '../components/Contato.astro';
 import Lista from '../components/Lista.astro';
-import { whatsappLink } from '../config';
+import { whatsappLink, retornoOrganizador } from '../config';
 import * as c from '../conteudo/eventos';
 import ingresso from '../assets/mascotes/ingresso.png';
 import celular from '../assets/mascotes/celular.png';
@@ -23,113 +24,185 @@ import ferramentas from '../assets/mascotes/ferramentas.png';
 import presente from '../assets/mascotes/presente.png';
 import lupa from '../assets/mascotes/lupa.png';
 import festa from '../assets/mascotes/festa.png';
+import abraco from '../assets/mascotes/abraco.png';
 
 const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' || p.data.categoria === 'impacto-social').slice(0, 3);
 const whatsapp = whatsappLink(c.contato.whatsapp);
+const [org, ongPerfil] = c.perfis;
 ---
 
 <Base pagina={c.pagina}>
   <Heroi {...c.heroi}>
-    <a class="botao" href="#contato">Quero organizar um evento</a>
-    {
-      whatsapp && (
-        <a class="botao botao--claro" href={whatsapp} target="_blank" rel="noopener">
-          <Icone nome="whatsapp" /> Chamar no WhatsApp
-        </a>
-      )
-    }
+    <Fragment slot="lead">
+      {/* Escolhe o caminho antes de a página aparecer: ?perfil=ong ou #ong; sem nada, organizador */}
+      <script is:inline>
+        (() => {
+          const u = new URL(location.href);
+          const p = u.searchParams.get('perfil') || (u.hash === '#ong' ? 'ong' : '');
+          document.documentElement.dataset.caminho = p === 'ong' ? 'ong' : 'organizador';
+        })();
+      </script>
+      {c.perfis.map((p) => <p class="lead" data-caminho={p.id}>{c.heroi.leads[p.id]}</p>)}
+    </Fragment>
+
+    <div class="perfil">
+      <p class="perfil__pergunta" id="perfil-pergunta">{c.heroi.pergunta}</p>
+      <div class="perfil__opcoes" role="radiogroup" aria-labelledby="perfil-pergunta">
+        {
+          c.perfis.map((p) => (
+            <button type="button" role="radio" aria-checked="false" class="perfil__opcao" data-escolher={p.id} data-interesse={p.id === 'ong' ? 'ong' : undefined}>
+              <strong>{p.botao}</strong>
+              <span>{p.texto}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="perfil__links">
+        <a href="#contato">Fale com a DuGood</a>
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noopener"><Icone nome="whatsapp" tamanho={18} /> WhatsApp</a>}
+      </p>
+    </div>
+
     <Fragment slot="visual">
-      <Print nome="evento-venda" alt={c.participante.telas[0].alt} revelar={false} prioridade />
+      <div data-caminho="organizador">
+        <Print nome="evento-venda" alt={c.participante.telas[0].alt} revelar={false} prioridade />
+      </div>
+      <div data-caminho="ong">
+        <Print nome="evento" alt="Página de um evento beneficente de uma ONG no app DuGood, com informações e botão de inscrição" revelar={false} />
+      </div>
       <Image class="mascote heroi__mascote" src={ingresso} alt="" width={220} loading="eager" />
     </Fragment>
   </Heroi>
 
-  <section class="secao" id="taxa" aria-labelledby="taxa-titulo">
-    <div class="conteiner">
-      <div class="cabeca-mascote" data-r>
-        <div class="cabeca-secao">
-          <span class="rotulo">{c.taxa.rotulo}</span>
-          <h2 id="taxa-titulo">{c.taxa.titulo}</h2>
-          <p class="lead">{c.taxa.lead}</p>
+  <div id="caminho">
+    {/* Caminho do organizador: taxa de 4% e quanto vai para a causa */}
+    <section class="secao" id="taxa" aria-labelledby="taxa-titulo" data-caminho="organizador">
+      <div class="conteiner">
+        <div class="cabeca-mascote" data-r>
+          <div class="cabeca-secao">
+            <span class="rotulo">{c.taxa.rotulo}</span>
+            <h2 id="taxa-titulo">{c.taxa.titulo}</h2>
+            <p class="lead">{c.taxa.lead}</p>
+          </div>
+          <Image class="mascote cabeca-mascote__img" src={trofeu} alt="" width={150} />
         </div>
-        <Image class="mascote cabeca-mascote__img" src={trofeu} alt="" width={150} />
-      </div>
-
-      <div class="comparacao" data-r>
-        {
-          c.taxa.comparacao.map((l, n) => (
-            <div class="comparacao__linha">
-              <div class="comparacao__topo">
-                <strong>{l.nome}</strong>
-                <span class:list={{ 'comparacao__valor--dugood': n === 1 }}>{l.valor}</span>
-              </div>
-              <div class="comparacao__barra" aria-hidden="true">
-                {l.partes.map((p) => <i class={`parte parte--${p.rotulo.toLowerCase()}`} style={`width: ${p.largura * 4}%`} />)}
-              </div>
-              <p>{l.texto}</p>
-            </div>
-          ))
-        }
-      </div>
-
-      <p class="exemplo__titulo" data-r>Num ingresso de R$ 100, na DuGood</p>
-      <ol class="exemplo" data-r>
-        {
-          c.taxa.exemplo.map((e, n) => (
-            <li class:list={['exemplo__item', { 'exemplo__item--voce': n === 0 }]}>
-              <strong>{e.valor}</strong>
-              <span>{e.titulo}</span>
-              <p>{e.texto}</p>
-            </li>
-          ))
-        }
-      </ol>
-      <p class="exemplo__nota" data-r>{c.taxa.nota}</p>
-      <div class="ong-sem-taxa" data-r>
-        <Icone nome="folha" />
-        <p><strong>{c.taxa.ong.titulo}</strong> {c.taxa.ong.texto} <a href="/ongs">Ver a página das ONGs</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao secao--nevoa" id="como-funciona" aria-labelledby="modelos-titulo">
-    <div class="conteiner">
-      <div class="cabeca-secao" data-r>
-        <span class="rotulo">{c.modelos.rotulo}</span>
-        <h2 id="modelos-titulo">{c.modelos.titulo}</h2>
-        <p class="lead">{c.modelos.lead}</p>
-      </div>
-      <div class="modelos" data-r>
-        {
-          c.modelos.itens.map((m, n) => (
-            <article class:list={['modelo', { 'onda onda--cartao': n === 0 }]}>
-              {n === 0 && <Onda sizes="(min-width: 900px) 560px, 100vw" />}
-              <span class="modelo__rotulo">{m.rotulo}</span>
-              <h3>{m.titulo}</h3>
-              <p>{m.texto}</p>
-              <a class:list={['botao', { 'botao--claro': n === 1 }]} href="#contato" data-interesse={m.interesse}>
-                Quero esse jeito
-              </a>
-            </article>
-          ))
-        }
-      </div>
-
-      <div class="duo transparencia">
+        <ol class="destaques" data-r>
+          {
+            c.taxa.destaques.map((d, n) => (
+              <li class={`destaques__item destaques__item--${n}`}>
+                <strong>{d.titulo}</strong>
+                <span>{d.texto}</span>
+              </li>
+            ))
+          }
+        </ol>
         <div data-r>
-          <Image class="mascote transparencia__mascote" src={coracao} alt="" width={140} />
-          <h3 class="transparencia__titulo">Tudo às claras, para você, a ONG e quem compra.</h3>
-          <Lista itens={c.modelos.garantias} />
+          <SimuladorEvento />
         </div>
-        <Print
-          nome="organizador-distribuicao"
-          tipo="janela"
-          alt="Divisão de um evento vendido pelo organizador: a parte de cada ONG, a tarifa e quanto fica para ele em cada ingresso"
-          legenda="Quanto fica de cada venda, ingresso por ingresso"
-        />
+        <p class="nota" data-r>{c.taxa.nota}</p>
+
+        <div class="duo transparencia">
+          <div data-r>
+            <Image class="mascote transparencia__mascote" src={coracao} alt="" width={140} />
+            <h3 class="transparencia__titulo">Tudo às claras, para você, a ONG e quem compra.</h3>
+            <Lista itens={c.taxa.garantias} />
+          </div>
+          <Print
+            nome="organizador-distribuicao"
+            tipo="janela"
+            alt="Divisão de um evento vendido pelo organizador: a parte de cada ONG, a tarifa e quanto fica para ele em cada ingresso"
+            legenda="Quanto fica de cada venda, ingresso por ingresso"
+          />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="secao secao--nevoa" id="montar" data-caminho="organizador">
+      <div class="conteiner">
+        <div class="duo">
+          <div data-r>
+            <span class="rotulo">{c.instituicoes.rotulo}</span>
+            <h2 class="recurso__titulo">{c.instituicoes.titulo}</h2>
+            <Lista itens={c.instituicoes.itens} />
+          </div>
+          <Print nome="organizador-instituicoes" tipo="janela" alt="Escolha da instituição na criação do evento: busca e cartões das ONGs aprovadas, com causa e cidade" />
+        </div>
+
+        <div class="duo duo--inverso recurso">
+          <div data-r>
+            <span class="rotulo">{c.montar.rotulo}</span>
+            <h2 class="recurso__titulo">{c.montar.titulo}</h2>
+            <Lista itens={c.montar.itens} />
+          </div>
+          <Print nome="organizador-montar" tipo="janela" alt="Montagem do evento em etapas (Informações, Configurações, Distribuição e Publicação), com o Du indicando o que falta" />
+        </div>
+
+        <div class="cabeca-secao passos__cabeca" data-r>
+          <span class="rotulo">{c.passos.rotulo}</span>
+          <h3 class="passos__titulo">{c.passos.titulo}</h3>
+          <p class="lead">{c.passos.lead}</p>
+        </div>
+        <ol class="passos" data-r>
+          {
+            c.passos.itens.map((p) => (
+              <li>
+                <h3>{p.titulo}</h3>
+                <p>{p.texto}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="trocar" data-r>
+          {ongPerfil.texto} <button type="button" data-escolher="ong" data-interesse="ong">Ver o caminho da ONG</button>
+        </p>
+      </div>
+    </section>
+
+    {/* Caminho da ONG: taxa zero */}
+    <section class="secao" id="ong" aria-labelledby="ong-titulo" data-caminho="ong">
+      <div class="conteiner">
+        <div class="duo">
+          <div data-r>
+            <span class="rotulo">{c.ong.rotulo}</span>
+            <h2 id="ong-titulo">{c.ong.titulo}</h2>
+            <p class="lead">{c.ong.lead}</p>
+            <Lista itens={c.ong.itens} />
+          </div>
+          <Print nome="ong-painel-eventos" tipo="janela" alt="Painel da ONG na DuGood, com os eventos da ONG" />
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao--nevoa" data-caminho="ong">
+      <div class="conteiner">
+        <div class="parceria onda onda--cartao" data-r>
+          <Onda sizes="(min-width: 1200px) 1100px, 100vw" />
+          <Image class="mascote parceria__mascote" src={abraco} alt="" width={160} />
+          <div>
+            <h3>{c.ong.parceria.titulo}</h3>
+            <p>{c.ong.parceria.texto}</p>
+          </div>
+        </div>
+        <div class="cabeca-secao passos__cabeca" data-r>
+          <span class="rotulo">Passo a passo</span>
+          <h3 class="passos__titulo">Do evento criado ao check-in.</h3>
+        </div>
+        <ol class="passos" data-r>
+          {
+            c.ong.passos.map((p) => (
+              <li>
+                <h3>{p.titulo}</h3>
+                <p>{p.texto}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="trocar" data-r>
+          Vai organizar como empresa, produtora ou pessoa? <button type="button" data-escolher="organizador">Ver o caminho do organizador</button>
+        </p>
+      </div>
+    </section>
+  </div>
 
   <section class="secao" id="solidario" aria-labelledby="solidario-titulo">
     <div class="conteiner">
@@ -167,45 +240,7 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     </div>
   </section>
 
-  <section class="secao secao--nevoa" id="montar">
-    <div class="conteiner">
-      <div class="duo">
-        <div data-r>
-          <span class="rotulo">{c.instituicoes.rotulo}</span>
-          <h2 class="recurso__titulo">{c.instituicoes.titulo}</h2>
-          <Lista itens={c.instituicoes.itens} />
-        </div>
-        <Print nome="organizador-instituicoes" tipo="janela" alt="Escolha da instituição na criação do evento: busca e cartões das ONGs aprovadas, com causa e cidade" />
-      </div>
-
-      <div class="duo duo--inverso recurso">
-        <div data-r>
-          <span class="rotulo">{c.montar.rotulo}</span>
-          <h2 class="recurso__titulo">{c.montar.titulo}</h2>
-          <Lista itens={c.montar.itens} />
-        </div>
-        <Print nome="organizador-montar" tipo="janela" alt="Montagem do evento em etapas (Informações, Configurações, Distribuição e Publicação), com o Du indicando o que falta" />
-      </div>
-
-      <div class="cabeca-secao passos__cabeca" data-r>
-        <span class="rotulo">{c.passos.rotulo}</span>
-        <h3 class="passos__titulo">{c.passos.titulo}</h3>
-        <p class="lead">{c.passos.lead}</p>
-      </div>
-      <ol class="passos" data-r>
-        {
-          c.passos.itens.map((p) => (
-            <li>
-              <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <section class="secao" id="participante">
+  <section class="secao secao--nevoa" id="participante">
     <div class="conteiner">
       <div class="cabeca-mascote" data-r>
         <div class="cabeca-secao">
@@ -221,7 +256,7 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     </div>
   </section>
 
-  <section class="secao secao--nevoa" id="personalize">
+  <section class="secao" id="personalize">
     <div class="conteiner">
       <div class="cabeca-mascote" data-r>
         <div class="cabeca-secao">
@@ -235,7 +270,7 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     </div>
   </section>
 
-  <section class="secao" id="portaria">
+  <section class="secao secao--nevoa" id="portaria">
     <div class="conteiner">
       <div class="duo">
         <div data-r>
@@ -244,28 +279,26 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
           <p class="lead">{c.portaria.lead}</p>
           <Lista itens={c.portaria.itens} />
         </div>
-        <Print nome="organizador-inscritos" tipo="janela" alt="Página de um evento no painel do organizador: arrecadado, inscritos, check-ins e a lista de inscritos com busca, planilha e PDF" />
+        <Print nome="organizador-inscritos" tipo="janela" alt="Página de um evento no painel: arrecadado, inscritos, check-ins e a lista de inscritos com busca, planilha e PDF" />
       </div>
 
-      <div class="duo duo--inverso recurso">
-        <div data-r>
-          <span class="rotulo">{c.financeiro.rotulo}</span>
-          <h2 class="recurso__titulo">{c.financeiro.titulo}</h2>
-          <Lista itens={c.financeiro.itens} />
+      <div data-caminho="organizador">
+        <div class="duo duo--inverso recurso">
+          <div data-r>
+            <span class="rotulo">{c.financeiro.rotulo}</span>
+            <h2 class="recurso__titulo">{c.financeiro.titulo}</h2>
+            <Lista itens={c.financeiro.itens} />
+          </div>
+          <Print nome="organizador-recebimento" tipo="janela" alt="Configurações de recebimento do organizador: conta Stripe pronta, tarifas do cartão e do Pix e a frequência dos repasses" />
         </div>
-        <Print nome="organizador-recebimento" tipo="janela" alt="Configurações de recebimento do organizador: conta Stripe pronta, tarifas do cartão e do Pix e a frequência dos repasses" />
-      </div>
-    </div>
-  </section>
 
-  <section class="secao secao--nevoa" id="painel">
-    <div class="conteiner">
-      <div class="cabeca-secao" data-r>
-        <span class="rotulo">{c.painel.rotulo}</span>
-        <h2>{c.painel.titulo}</h2>
-        <p class="lead">{c.painel.lead}</p>
+        <div class="cabeca-secao recurso" data-r>
+          <span class="rotulo">{c.painel.rotulo}</span>
+          <h2>{c.painel.titulo}</h2>
+          <p class="lead">{c.painel.lead}</p>
+        </div>
+        <GaleriaAbas id="organizador" painel="Painel do organizador" abas={c.painel.abas} />
       </div>
-      <GaleriaAbas id="organizador" painel="Painel do organizador" abas={c.painel.abas} />
     </div>
   </section>
 
@@ -273,7 +306,7 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     <div class="conteiner">
       <div class="cabeca-mascote" data-r>
         <div class="cabeca-secao">
-          <span class="rotulo">{c.incluso.rotulo}</span>
+          <span class="rotulo"><span data-caminho="organizador">{c.incluso.rotulo}</span><span data-caminho="ong">{c.incluso.rotuloOng}</span></span>
           <h2>{c.incluso.titulo}</h2>
         </div>
         <Image class="mascote cabeca-mascote__img" src={lupa} alt="" width={150} />
@@ -283,10 +316,10 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
         <Onda sizes="(min-width: 1200px) 1100px, 100vw" />
         <div>
           <h3>Pronto para o seu primeiro evento?</h3>
-          <p>Criamos a sua conta de organizador e ajudamos a montar o evento com você.</p>
+          <p>Falamos com você {retornoOrganizador} e ajudamos a montar o evento do começo ao fim.</p>
         </div>
         <div class="botoes">
-          <a class="botao" href="#contato" data-interesse="venda">Fale com a DuGood</a>
+          <a class="botao" href="#contato">Fale com a DuGood</a>
           {
             whatsapp && (
               <a class="botao botao--claro" href={whatsapp} target="_blank" rel="noopener">
@@ -318,131 +351,203 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
   <Contato publico="organizador" {...c.contato} mascote={celular} />
 </Base>
 
+<script>
+  // Troca de caminho: mostra só o conteúdo do perfil escolhido, guarda no endereço (?perfil=ong) e
+  // leva a pessoa ao começo do caminho. No formulário, a opção "Sou uma ONG" acompanha a escolha.
+  const raiz = document.documentElement;
+  const opcoes = [...document.querySelectorAll<HTMLButtonElement>('.perfil__opcao')];
+
+  const aplicar = (perfil: string) => {
+    raiz.dataset.caminho = perfil;
+    for (const o of opcoes) o.setAttribute('aria-checked', String(o.dataset.escolher === perfil));
+    const caixaOng = document.querySelector<HTMLInputElement>('[data-form-contato] [data-interesse-id="ong"]');
+    if (caixaOng) caixaOng.checked = perfil === 'ong';
+  };
+  aplicar(raiz.dataset.caminho === 'ong' ? 'ong' : 'organizador');
+
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-escolher]')) {
+    b.addEventListener('click', () => {
+      const perfil = b.dataset.escolher!;
+      aplicar(perfil);
+      const u = new URL(location.href);
+      if (perfil === 'ong') u.searchParams.set('perfil', 'ong');
+      else u.searchParams.delete('perfil');
+      history.replaceState(null, '', u);
+      document.getElementById('caminho')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Setas do teclado no grupo de opções, como num grupo de rádios
+  document.querySelector('.perfil__opcoes')?.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+    e.preventDefault();
+    const atual = opcoes.findIndex((o) => o.getAttribute('aria-checked') === 'true');
+    const prox = opcoes[(atual + (k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1) + opcoes.length) % opcoes.length];
+    aplicar(prox.dataset.escolher!);
+    prox.focus();
+  });
+</script>
+
+<style is:global>
+  /* Caminhos por perfil: com JS, só o do perfil escolhido aparece; sem JS, aparecem os dois */
+  html[data-caminho='ong'] [data-caminho='organizador'],
+  html[data-caminho='organizador'] [data-caminho='ong'] {
+    display: none !important;
+  }
+  html:not([data-caminho]) .perfil {
+    display: none;
+  }
+</style>
+
 <style>
-  /* Taxa: comparação em barras e o exemplo de um ingresso de R$ 100 */
-  .comparacao {
-    display: grid;
-    gap: 28px;
-    max-width: 820px;
-  }
-  .comparacao__topo {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 16px;
-    margin-bottom: 8px;
-  }
-  .comparacao__topo span {
-    color: var(--tinta-suave);
+  /* Seletor de perfil na abertura */
+  .perfil__pergunta {
+    margin: 8px 0 12px;
     font-weight: 600;
-  }
-  .comparacao__topo .comparacao__valor--dugood {
-    color: var(--verde-texto);
-  }
-  .comparacao__barra {
-    display: flex;
-    height: 14px;
-    border-radius: 999px;
-    background: var(--nevoa);
-    overflow: hidden;
-  }
-  .parte--plataforma {
-    background: var(--cinza-1);
-  }
-  .parte--dugood {
-    background: var(--verde-escuro);
-  }
-  .parte--ong {
-    background: var(--verde);
-  }
-  .comparacao p {
-    margin: 8px 0 0;
-    font-size: 0.92rem;
-    color: var(--tinta-suave);
-  }
-  .exemplo__titulo {
-    margin: clamp(40px, 6vw, 56px) 0 14px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--verde-texto);
-  }
-  .exemplo {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  }
-  .exemplo__item {
-    border: 1px solid var(--linha);
-    border-radius: var(--raio);
-    padding: 22px 24px;
-  }
-  .exemplo__item strong {
-    display: block;
-    font: 700 clamp(1.8rem, 3.4vw, 2.3rem)/1.1 var(--titulo);
-    color: var(--verde-escuro);
-  }
-  .exemplo__item span {
-    display: block;
-    font-weight: 600;
-    margin: 6px 0 2px;
-  }
-  .exemplo__item p {
-    margin: 0;
-    color: var(--tinta-suave);
-    font-size: 0.92rem;
-  }
-  .exemplo__item--voce {
-    background: var(--verde-escuro);
-    border-color: var(--verde-escuro);
-  }
-  .exemplo__item--voce strong,
-  .exemplo__item--voce span,
-  .exemplo__item--voce p {
     color: #fff;
   }
-  .exemplo__nota {
+  .perfil__opcoes {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+  .perfil__opcao {
+    display: grid;
+    gap: 4px;
+    text-align: left;
+    padding: 16px 18px 16px 48px;
+    position: relative;
+    border-radius: var(--raio);
+    border: 1.5px solid rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s var(--curva);
+  }
+  .perfil__opcao::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 19px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    transition: box-shadow 0.2s;
+  }
+  .perfil__opcao:hover {
+    background: rgb(255 255 255 / 0.16);
+    transform: translateY(-1px);
+  }
+  .perfil__opcao[aria-checked='true'] {
+    background: #fff;
+    border-color: #fff;
+    color: var(--verde-escuro);
+  }
+  .perfil__opcao[aria-checked='true']::before {
+    box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 10px var(--verde-escuro);
+    border-color: var(--verde-escuro);
+  }
+  .perfil__opcao:focus-visible {
+    outline: 3px solid var(--verde-claro-2);
+    outline-offset: 3px;
+  }
+  .perfil__opcao strong {
+    font-size: 1rem;
+  }
+  .perfil__opcao span {
+    font-size: 0.88rem;
+    opacity: 0.85;
+  }
+  .perfil__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 16px 0 0;
+  }
+  .perfil__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-weight: 600;
+  }
+  /* A abertura tem a pergunta em vez dos botões: os botões ocupam a largura toda */
+  :global(.heroi .botoes:has(.perfil)) {
+    display: block;
+  }
+  .destaques {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+  .destaques__item {
+    display: grid;
+    gap: 6px;
+    padding: 20px 22px;
+    border-radius: var(--raio);
+    background: var(--nevoa);
+    border-left: 4px solid var(--cinza-1);
+  }
+  .destaques__item--1 {
+    background: var(--verde-claro);
+    border-left-color: var(--verde);
+  }
+  .destaques__item--2 {
+    border-left-color: var(--verde-escuro);
+  }
+  .destaques__item strong {
+    font: 700 1.15rem/1.2 var(--titulo);
+    color: var(--verde-escuro);
+  }
+  .destaques__item span {
+    color: var(--tinta-suave);
+    font-size: 0.92rem;
+  }
+  .nota {
     margin: 14px 0 0;
     font-size: 0.88rem;
     color: var(--tinta-fraca);
   }
-  .ong-sem-taxa {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    margin-top: 32px;
-    padding: 20px 24px;
-    border-radius: var(--raio);
-    background: var(--verde-claro);
-    color: var(--verde-escuro);
+  .trocar {
+    margin: clamp(40px, 6vw, 56px) 0 0;
+    text-align: center;
+    color: var(--tinta-suave);
   }
-  .ong-sem-taxa p {
+  .trocar button {
+    font: 600 1rem var(--texto);
+    color: var(--verde-texto);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .parceria {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    padding: clamp(24px, 4vw, 40px);
+  }
+  .parceria > div {
+    flex: 1 1 320px;
+  }
+  .parceria h3 {
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    margin: 0 0 8px;
+  }
+  .parceria p {
     margin: 0;
-    color: var(--tinta);
   }
-  .ong-sem-taxa :global(svg) {
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .modelo {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .modelo p {
-    margin-bottom: 24px;
-    flex-grow: 1;
-  }
-  .modelo.onda h3,
-  .modelo.onda .modelo__rotulo {
-    color: #fff;
-  }
-  .modelo.onda p {
-    color: rgb(255 255 255 / 0.9);
+  .parceria__mascote {
+    width: 130px;
+    height: auto;
   }
   /* Ingresso solidário: como é hoje e com a DuGood */
   .antes-depois {
@@ -494,38 +599,6 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     margin: 0 0 6px;
   }
   .decisao p {
-    margin: 0;
-  }
-  .modelos {
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  }
-  .modelo {
-    background: var(--branco);
-    border-radius: var(--raio);
-    padding: 28px;
-    box-shadow: var(--sombra);
-  }
-  .modelo--destaque {
-    background: var(--verde-claro);
-    box-shadow: none;
-  }
-  .modelo__rotulo {
-    display: inline-block;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--verde-texto);
-    margin-bottom: 10px;
-  }
-  .modelo h3 {
-    font-size: 1.3rem;
-    margin: 0 0 8px;
-  }
-  .modelo p {
-    color: var(--tinta-suave);
     margin: 0;
   }
   .transparencia {

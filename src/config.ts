@@ -25,7 +25,9 @@ export const whatsappLink = (mensagem = 'Olá, DuGood! Vim pelo site e quero sab
 // da DuGood sobre o valor bruto dos ingressos e produtos (a mesma do app, em Configurações >
 // Recebimento do organizador) e a parte mínima para as ONGs na venda com contribuição social.
 // Nos eventos que a própria ONG organiza, não há taxa da DuGood.
-export const taxaEventos = { dugood: '4%', ongMinima: '4%' };
+// Em pontos percentuais; a taxa de serviço comum das plataformas de ingressos (cerca de 10%) entra só
+// na comparação do simulador, sem citar nenhuma plataforma.
+export const taxaEventos = { dugood: 4, ongMinima: 4, mercado: 10 };
 
 // Prazo de retorno a quem pede para organizar um evento (formulário e WhatsApp da página Eventos)
 export const retornoOrganizador = 'em até 1 dia útil';
