@@ -30,7 +30,7 @@ const artigos = (await postsDaCategoria('incentivo-fiscal')).slice(0, 3);
     <a class="botao botao--claro" href="#incentivada">Doação incentivada</a>
     <Fragment slot="visual">
       <Print nome="beneficios-lista" alt="Tela de benefícios do app DuGood, com descontos de lojas parceiras por nível" revelar={false} prioridade />
-      <Image class="mascote heroi__mascote" src={presente} alt="" width={220} loading="eager" />
+      <Image class="mascote heroi__mascote" src={presente} alt="" width={220} loading="eager" densities={[1, 2]} />
     </Fragment>
   </Heroi>
 
@@ -222,7 +222,7 @@ const artigos = (await postsDaCategoria('incentivo-fiscal')).slice(0, 3);
         <span class="rotulo">{c.secaoPolitica.rotulo}</span>
         <h2>{c.secaoPolitica.titulo}</h2>
         <p class="lead">É um dos valores da DuGood, e está nos <a href={termosLink} target="_blank" rel="noopener">Termos de Uso</a>.</p>
-        <Image class="mascote politica__mascote" src={joinha} alt="" width={200} />
+        <Image class="mascote politica__mascote" src={joinha} alt="" width={200} densities={[1, 2]} />
       </div>
       <Lista itens={c.secaoPolitica.itens} class="politica" />
     </div>

@@ -4,7 +4,7 @@ descricao: 'O que é a SA8000, a certificação de responsabilidade social nas c
 resumo: 'A SA8000 é a certificação internacional de responsabilidade social voltada às condições de trabalho, criada pela Social Accountability International (SAI). A versão atual, SA8000:2026, publicada em janeiro de 2026, cobre crianças e jovens trabalhadores, liberdade de associação, recrutamento justo, jornada e salário, não discriminação, saúde e segurança e privacidade, com um sistema de gestão. A partir de 1º de janeiro de 2027, toda nova certificação e recertificação será pela versão 2026.'
 categoria: certificacoes
 nivel: basico
-mascote: capacete
+mascote: em-pe
 publico: empresa
 publicado: 2026-12-01
 fontes:

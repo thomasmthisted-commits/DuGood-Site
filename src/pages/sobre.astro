@@ -44,7 +44,7 @@ const pessoas = fundadores.map((f) => ({
             return img && <Image class:list={['heroi__foto', `heroi__foto--${i}`]} src={img} alt={f.nome} width={220} densities={[1, 2]} loading="eager" />;
           })
         }
-        <Image class="mascote heroi__mascote" src={acenando} alt="" width={180} loading="eager" />
+        <Image class="mascote heroi__mascote" src={acenando} alt="" width={180} loading="eager" densities={[1, 2]} />
       </div>
     </Fragment>
   </Heroi>
@@ -65,7 +65,7 @@ const pessoas = fundadores.map((f) => ({
         <span class="rotulo">{c.historia.rotulo}</span>
         <h2 id="historia-titulo">{c.historia.titulo}</h2>
         <blockquote>{c.historia.destaque}</blockquote>
-        <Image class="mascote" src={trofeu} alt="" width={200} />
+        <Image class="mascote" src={trofeu} alt="" width={200} densities={[1, 2]} />
       </div>
       <div class="prosa" data-r>
         {c.historia.paragrafos.map((p) => <p>{p}</p>)}
@@ -97,7 +97,7 @@ const pessoas = fundadores.map((f) => ({
         {
           c.ecossistema.itens.map((i, n) => (
             <div class="ecossistema__item">
-              <Image class="mascote" src={mascotesEcossistema[n]} alt="" width={140} />
+              <Image class="mascote" src={mascotesEcossistema[n]} alt="" width={140} densities={[1, 2]} />
               <h3>{i.titulo}</h3>
               <p>{i.texto}</p>
             </div>

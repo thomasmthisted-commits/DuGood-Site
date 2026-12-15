@@ -27,7 +27,7 @@ const artigos = (await postsDaCategoria('para-ongs')).slice(0, 3);
     <a class="botao botao--claro" href="#taxa-zero">Como é a taxa zero</a>
     <Fragment slot="visual">
       <Print nome="ong-perfil" alt="Página de uma ONG no app DuGood, com total arrecadado, doadores, causas e eventos" revelar={false} prioridade />
-      <Image class="mascote heroi__mascote" src={lupa} alt="" width={220} loading="eager" />
+      <Image class="mascote heroi__mascote" src={lupa} alt="" width={220} loading="eager" densities={[1, 2]} />
     </Fragment>
   </Heroi>
 
@@ -97,7 +97,7 @@ const artigos = (await postsDaCategoria('para-ongs')).slice(0, 3);
         <span class="rotulo">{c.voltam.rotulo}</span>
         <h2>{c.voltam.titulo}</h2>
         <p class="lead">{c.voltam.lead}</p>
-        <Image class="mascote duo__mascote" src={trofeu} alt="" width={220} />
+        <Image class="mascote duo__mascote" src={trofeu} alt="" width={220} densities={[1, 2]} />
       </div>
       <Cartoes itens={c.voltam.itens} duas />
     </div>
@@ -139,7 +139,7 @@ const artigos = (await postsDaCategoria('para-ongs')).slice(0, 3);
       </div>
       <div class="destaque onda onda--cartao" data-r>
         <Onda sizes="(min-width: 900px) 560px, 100vw" />
-        <Image class="mascote destaque__mascote" src={emPe} alt="" width={120} />
+        <Image class="mascote destaque__mascote" src={emPe} alt="" width={120} densities={[1, 2]} />
         <h3>{c.incentivados.destaque.titulo}</h3>
         <p>{c.incentivados.destaque.texto}</p>
       </div>

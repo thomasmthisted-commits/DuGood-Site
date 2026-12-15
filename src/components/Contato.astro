@@ -52,7 +52,7 @@ const whatsapp = Astro.props.whatsapp ? whatsappLink(Astro.props.whatsapp) : '';
           </p>
         )
       }
-      <Image class="mascote" src={mascote} alt="" width={200} />
+      <Image class="mascote" src={mascote} alt="" width={200} densities={[1, 2]} />
     </div>
     <Formulario publico={publico} titulo={formulario} />
   </div>

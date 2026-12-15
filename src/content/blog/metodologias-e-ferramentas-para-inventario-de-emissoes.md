@@ -5,7 +5,7 @@ descricao: 'GHG Protocol, ISO 14064-1, a ferramenta gratuita do Programa Brasile
 resumo: 'No Brasil, o inventário de emissões costuma seguir a metodologia do GHG Protocol, adaptada pelo Programa Brasileiro GHG Protocol (FGV), e a norma ISO 14064-1. A ferramenta de cálculo do programa é gratuita, traz fatores de emissão brasileiros e é atualizada todo ano; usar outra ferramenta é permitido, desde que seja consistente com as especificações do programa. No escopo 2, o relato pela abordagem de localização, com o fator médio do Sistema Interligado Nacional, é obrigatório no programa, e o pela escolha de compra é opcional.'
 categoria: sustentabilidade
 nivel: intermediario
-mascote: ferramentas
+mascote: lupa
 publico: empresa
 publicado: 2026-12-01
 fontes:

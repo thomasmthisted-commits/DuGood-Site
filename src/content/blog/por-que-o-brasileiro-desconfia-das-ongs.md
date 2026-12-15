@@ -5,7 +5,7 @@ descricao: 'Notícias negativas, golpes em tragédias e pouca prestação de con
 resumo: 'A desconfiança nas ONGs cresceu por uma soma de fatores: notícias negativas, golpes que usam tragédias para pedir doações, escândalos envolvendo entidades e pouca prestação de contas. A Pesquisa Doação Brasil 2024 mostra que 69% dos não doadores voltariam a doar, e que o que os traz de volta é saber como o dinheiro é usado.'
 categoria: para-ongs
 nivel: intermediario
-mascote: balao
+mascote: celular
 publico: ong
 interesse: captar
 publicado: 2026-11-06

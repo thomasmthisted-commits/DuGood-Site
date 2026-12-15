@@ -5,7 +5,7 @@ descricao: 'Guia completo de transparência para ONGs: o que mostrar antes, dura
 resumo: 'Com só 30% dos brasileiros achando que a maioria das ONGs é confiável, transparência deixou de ser obrigação burocrática e virou estratégia de captação. Este guia organiza o que a ONG deve mostrar antes, durante e depois da doação, com uma rotina mensal de prestação de contas, os documentos que precisam estar à mão e os indicadores para acompanhar.'
 categoria: para-ongs
 nivel: avancado
-mascote: ferramentas
+mascote: em-pe
 publico: ong
 interesse: captar
 publicado: 2026-11-06
