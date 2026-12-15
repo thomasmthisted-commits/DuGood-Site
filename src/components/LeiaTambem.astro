@@ -25,7 +25,7 @@ const { titulo, posts, mais, nevoa = false } = Astro.props;
           </div>
           {mais && <a class="botao botao--claro" href={mais.href}>{mais.texto}</a>}
         </div>
-        <div class="posts" data-r>
+        <div class="posts posts--trilho" data-r>
           {posts.map((p) => <PostCard post={p} />)}
         </div>
       </div>
@@ -44,5 +44,24 @@ const { titulo, posts, mais, nevoa = false } = Astro.props;
   }
   .leia__cabeca h2 {
     margin: 0;
+  }
+  /* No celular, os artigos viram um trilho que desliza para o lado */
+  @media (max-width: 640px) {
+    .posts--trilho {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 4px var(--gutter) 16px;
+      scrollbar-width: none;
+    }
+    .posts--trilho::-webkit-scrollbar {
+      display: none;
+    }
+    .posts--trilho > :global(*) {
+      flex: 0 0 82%;
+      scroll-snap-align: center;
+    }
   }
 </style>
