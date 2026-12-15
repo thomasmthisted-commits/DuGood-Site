@@ -18,7 +18,7 @@ const { rotulo, titulo, lead } = Astro.props;
     <div>
       <span class="rotulo">{rotulo}</span>
       <h1>{titulo}</h1>
-      <p class="lead">{lead}</p>
+      {Astro.slots.has('lead') ? <slot name="lead" /> : <p class="lead">{lead}</p>}
       <div class="botoes">
         <slot />
       </div>

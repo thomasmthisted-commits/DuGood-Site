@@ -9,7 +9,7 @@ export const pagina: Pagina = {
   descricao:
     'Taxa zero da DuGood para ONGs: causas, doações mensais e eventos sem taxa, com CRM de captação, gestão de doadores e gestão financeira grátis.',
   resumo:
-    'A DuGood é taxa zero para ONGs: não cobra taxa sobre as doações às causas, sobre as doações mensais nem sobre as inscrições de eventos, e reúne num só painel, de graça, tudo o que a ONG precisa: CRM de captação, gestão de doadores, eventos, recibos de incentivo fiscal e gestão financeira, com o relatório mensal de captação gerado automaticamente. Só incidem as tarifas do meio de pagamento (Stripe), que o doador pode cobrir. A ONG ganha uma página no app, eventos com ingresso por QR Code e recibos de incentivo fiscal, e a DuGood leva projetos incentivados até as empresas.',
+    'A DuGood é taxa zero para ONGs: não cobra taxa sobre as doações às causas, sobre as doações mensais nem sobre as inscrições dos eventos que a ONG organiza, e reúne num só painel, de graça, tudo o que a ONG precisa: CRM de captação, gestão de doadores, eventos, recibos de incentivo fiscal e gestão financeira, com o relatório mensal de captação gerado automaticamente. Só incidem as tarifas do meio de pagamento (Stripe), que o doador pode cobrir. A ONG ganha uma página no app, eventos com ingresso por QR Code e recibos de incentivo fiscal, e a DuGood leva projetos incentivados até as empresas.',
   servico: {
     nome: 'Plataforma de captação de doações para ONGs',
     tipo: 'Captação de doações, eventos beneficentes e recibos de incentivo fiscal',
@@ -20,7 +20,7 @@ export const pagina: Pagina = {
   perguntas: [
     {
       p: 'A DuGood cobra alguma taxa da ONG?',
-      r: 'Não sobre as causas, as doações mensais e os eventos: a DuGood é taxa zero, e as ferramentas do painel são gratuitas. Em cada pagamento incidem apenas as tarifas do meio de pagamento (cartão ou Pix), cobradas pelo Stripe, e a ONG pode deixar que o doador cubra essas tarifas. Nos projetos incentivados, a remuneração da DuGood é combinada com a ONG em contrato.',
+      r: 'Não sobre as causas, as doações mensais e os eventos que a ONG organiza: a DuGood é taxa zero, e as ferramentas do painel são gratuitas. Em cada pagamento incidem apenas as tarifas do meio de pagamento (cartão ou Pix), cobradas pelo Stripe, e a ONG pode deixar que o doador cubra essas tarifas. Nos projetos incentivados, a remuneração da DuGood é combinada com a ONG em contrato.',
     },
     {
       p: 'Quem pode entrar na DuGood?',
@@ -68,7 +68,7 @@ export const taxaZero: Secao & { itens: ItemIcone[]; nota: string } = {
     { icone: 'coracao', titulo: 'Doações sem taxa da DuGood', texto: 'A DuGood não fica com nenhuma parte das doações às suas causas, pontuais ou mensais.' },
     { icone: 'usuarios', titulo: 'CRM de captação e de doadores', texto: 'Doadores com contato, histórico e anotações, filtros, análise do público, doações recorrentes, sorteios e importação do histórico.' },
     { icone: 'grafico', titulo: 'Gestão financeira', texto: 'Extrato com cada doação, tarifa e repasse, relatório mensal de captação gerado automaticamente e previsão das doações mensais.' },
-    { icone: 'calendario', titulo: 'Eventos sem comissão', texto: 'Inscrições e ingressos com QR Code sem a comissão sobre cada inscrição cobrada por muitas plataformas de ingressos.' },
+    { icone: 'calendario', titulo: 'Eventos sem comissão', texto: 'Nos eventos que a ONG organiza, inscrições e ingressos com QR Code sem a comissão sobre cada inscrição cobrada por muitas plataformas de ingressos.' },
   ],
   nota: 'Em cada pagamento incidem só as tarifas do meio de pagamento (cartão ou Pix), cobradas pelo Stripe, e a ONG pode deixar que o doador cubra essas tarifas. Nos projetos incentivados, a remuneração da DuGood é combinada com a ONG em contrato.',
 };

@@ -3,7 +3,7 @@
 // e-mail e, quando houver número em config.ts, WhatsApp. Aparecem depois da abertura e somem
 // quando a seção de contato está na tela, para não cobrir o formulário.
 import Icone from './Icone.astro';
-import { dugood } from '../config';
+import { dugood, whatsappLink } from '../config';
 
 interface Props {
   /** Endereço do formulário: a seção #contato da própria página ou de outra */
@@ -11,9 +11,10 @@ interface Props {
 }
 
 const { contato } = Astro.props;
-const whatsapp = dugood.whatsapp
-  ? `https://wa.me/${dugood.whatsapp}?text=${encodeURIComponent('Olá, DuGood! Vim pelo site e quero saber mais.')}`
-  : '';
+// Na página de eventos, a mensagem pronta já diz que é sobre um evento
+const whatsapp = Astro.url.pathname.startsWith('/eventos')
+  ? whatsappLink('Olá, DuGood! Quero organizar um evento com vocês.')
+  : whatsappLink();
 ---
 
 <aside class="flutuante" aria-label="Fale com a DuGood" data-flutuante>

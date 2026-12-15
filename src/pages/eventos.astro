@@ -7,95 +7,247 @@ import GaleriaAbas from '../components/GaleriaAbas.astro';
 import Cartoes from '../components/Cartoes.astro';
 import Perguntas from '../components/Perguntas.astro';
 import LeiaTambem from '../components/LeiaTambem.astro';
+import Icone from '../components/Icone.astro';
+import Onda from '../components/Onda.astro';
+import SimuladorEvento from '../components/SimuladorEvento.astro';
 import { posts } from '../lib/blog';
 import Contato from '../components/Contato.astro';
+import Lista from '../components/Lista.astro';
+import { whatsappLink, retornoOrganizador } from '../config';
 import * as c from '../conteudo/eventos';
-import ingresso from '../assets/mascotes/ingresso.png';
+import animado from '../assets/mascotes/animado.png';
 import celular from '../assets/mascotes/celular.png';
 import trofeu from '../assets/mascotes/trofeu.png';
 import coracao from '../assets/mascotes/coracao.png';
-import joinha from '../assets/mascotes/joinha.png';
+import qrcode from '../assets/mascotes/qrcode.png';
 import ferramentas from '../assets/mascotes/ferramentas.png';
-import balao from '../assets/mascotes/balao.png';
-import Lista from '../components/Lista.astro';
+import caixas from '../assets/mascotes/caixas.png';
+import emPe from '../assets/mascotes/em-pe.png';
+import espiando from '../assets/mascotes/espiando.png';
+import fila from '../assets/mascotes/fila.png';
+import lupa from '../assets/mascotes/lupa.png';
+import festa from '../assets/mascotes/festa.png';
+import abraco from '../assets/mascotes/abraco.png';
 
 const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' || p.data.categoria === 'impacto-social').slice(0, 3);
+const whatsapp = whatsappLink(c.contato.whatsapp);
 ---
 
 <Base pagina={c.pagina}>
   <Heroi {...c.heroi}>
-    <a class="botao" href="#contato">Quero organizar um evento</a>
-    <a class="botao botao--claro" href="#como-funciona">Ver como funciona</a>
+    <Fragment slot="lead">
+      {/* Escolhe o caminho antes de a página aparecer: ?perfil=ong ou #ong; sem nada, organizador */}
+      <script is:inline>
+        (() => {
+          const u = new URL(location.href);
+          const p = u.searchParams.get('perfil') || (u.hash === '#ong' ? 'ong' : '');
+          document.documentElement.dataset.caminho = p === 'ong' ? 'ong' : 'organizador';
+        })();
+      </script>
+      {c.perfis.map((p) => <p class="lead" data-caminho={p.id}>{c.heroi.leads[p.id]}</p>)}
+    </Fragment>
+
+    <div class="perfil">
+      <p class="perfil__pergunta" id="perfil-pergunta">{c.heroi.pergunta}</p>
+      <div class="perfil__opcoes" role="radiogroup" aria-labelledby="perfil-pergunta">
+        {
+          c.perfis.map((p) => (
+            <button type="button" role="radio" aria-checked="false" class="perfil__opcao" data-escolher={p.id} data-interesse={p.id === 'ong' ? 'ong' : undefined}>
+              <strong>{p.botao}</strong>
+              <span>{p.texto}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="perfil__links">
+        <a href="#contato">Fale com a DuGood</a>
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noopener"><Icone nome="whatsapp" tamanho={18} /> WhatsApp</a>}
+      </p>
+    </div>
+
     <Fragment slot="visual">
-      <Print nome="evento" alt="Página de um evento beneficente no app DuGood, com informações e botão de inscrição" revelar={false} prioridade />
-      <Image class="mascote heroi__mascote" src={ingresso} alt="" width={220} loading="eager" />
+      {/* Dois celulares sobrepostos: a página do evento e a compra do ingresso */}
+      <div class="telas" data-caminho="organizador">
+        <Print nome="evento-venda" alt={c.participante.telas[0].alt} revelar={false} prioridade class="telas__frente" />
+        <Print nome="inscricao-venda" alt={c.participante.telas[1].alt} revelar={false} class="telas__tras" />
+      </div>
+      <div class="telas" data-caminho="ong">
+        <Print nome="evento" alt="Página de um evento beneficente de uma ONG no app DuGood, com informações e botão de inscrição" revelar={false} class="telas__frente" />
+        <Print nome="inscricao-ingressos" alt="Inscrição num evento beneficente: ingresso, camiseta, time e doação extra" revelar={false} class="telas__tras" />
+      </div>
+      <Image class="mascote heroi__mascote" src={animado} alt="" width={240} loading="eager" />
     </Fragment>
   </Heroi>
 
-  <section class="secao" id="todos" aria-labelledby="todos-titulo">
-    <div class="conteiner">
-      <div class="cabeca-secao cabeca-secao--centro" data-r>
-        <span class="rotulo">{c.escala.rotulo}</span>
-        <h2 id="todos-titulo">{c.escala.titulo}</h2>
-        <p class="lead">{c.escala.lead}</p>
+  <div id="caminho">
+    {/* Caminho do organizador: taxa de 4% e quanto vai para a causa */}
+    <section class="secao" id="taxa" aria-labelledby="taxa-titulo" data-caminho="organizador">
+      <div class="conteiner">
+        <div class="cabeca-mascote" data-r>
+          <div class="cabeca-secao">
+            <span class="rotulo">{c.taxa.rotulo}</span>
+            <h2 id="taxa-titulo">{c.taxa.titulo}</h2>
+            <p class="lead">{c.taxa.lead}</p>
+          </div>
+          <Image class="mascote cabeca-mascote__img" src={trofeu} alt="" width={150} />
+        </div>
+        <ol class="destaques" data-r>
+          {
+            c.taxa.destaques.map((d, n) => (
+              <li class={`destaques__item destaques__item--${n}`}>
+                <strong>{d.titulo}</strong>
+                <span>{d.texto}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <div data-r>
+          <SimuladorEvento />
+        </div>
+        <p class="nota" data-r>{c.taxa.nota}</p>
+
+        <div class="duo transparencia">
+          <div data-r>
+            <Image class="mascote transparencia__mascote" src={coracao} alt="" width={140} />
+            <h3 class="transparencia__titulo">Tudo às claras, para você, a ONG e quem compra.</h3>
+            <Lista itens={c.taxa.garantias} />
+          </div>
+          <Print
+            nome="organizador-distribuicao"
+            tipo="janela"
+            alt="Divisão de um evento vendido pelo organizador: a parte de cada ONG, a tarifa e quanto fica para ele em cada ingresso"
+            legenda="Quanto fica de cada venda, ingresso por ingresso"
+          />
+        </div>
       </div>
-      <ol class="escala" data-r>
+    </section>
+
+    <section class="secao secao--nevoa" id="montar" data-caminho="organizador">
+      <div class="conteiner">
+        <div class="duo">
+          <div data-r>
+            <span class="rotulo">{c.instituicoes.rotulo}</span>
+            <h2 class="recurso__titulo">{c.instituicoes.titulo}</h2>
+            <Lista itens={c.instituicoes.itens} />
+          </div>
+          <Print nome="organizador-instituicoes" tipo="janela" alt="Escolha da instituição na criação do evento: busca e cartões das ONGs aprovadas, com causa e cidade" />
+        </div>
+
+        <div class="duo duo--inverso recurso">
+          <div data-r>
+            <span class="rotulo">{c.montar.rotulo}</span>
+            <h2 class="recurso__titulo">{c.montar.titulo}</h2>
+            <Lista itens={c.montar.itens} />
+          </div>
+          <Print nome="organizador-montar" tipo="janela" alt="Montagem do evento em etapas (Informações, Configurações, Distribuição e Publicação), com o Du indicando o que falta" />
+        </div>
+
+        <div class="cabeca-secao passos__cabeca" data-r>
+          <span class="rotulo">{c.passos.rotulo}</span>
+          <h3 class="passos__titulo">{c.passos.titulo}</h3>
+          <p class="lead">{c.passos.lead}</p>
+        </div>
+        <ol class="passos" data-r>
+          {
+            c.passos.itens.map((p) => (
+              <li>
+                <h3>{p.titulo}</h3>
+                <p>{p.texto}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="trocar" data-r>
+          <Image class="mascote trocar__mascote" src={espiando} alt="" width={90} />
+          É uma ONG? <button type="button" data-escolher="ong" data-interesse="ong">Ver o caminho da ONG</button>
+        </p>
+      </div>
+    </section>
+
+    {/* Caminho da ONG: taxa zero */}
+    <section class="secao" id="ong" aria-labelledby="ong-titulo" data-caminho="ong">
+      <div class="conteiner">
+        <div class="duo">
+          <div data-r>
+              <Image class="mascote ong__mascote" src={emPe} alt="" width={120} />
+            <span class="rotulo">{c.ong.rotulo}</span>
+            <h2 id="ong-titulo">{c.ong.titulo}</h2>
+            <p class="lead">{c.ong.lead}</p>
+            <Lista itens={c.ong.itens} />
+          </div>
+          <Print nome="ong-painel-eventos" tipo="janela" alt="Painel da ONG na DuGood, com os eventos da ONG" />
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao--nevoa" data-caminho="ong">
+      <div class="conteiner">
+        <div class="parceria onda onda--cartao" data-r>
+          <Onda sizes="(min-width: 1200px) 1100px, 100vw" />
+          <Image class="mascote parceria__mascote" src={abraco} alt="" width={160} />
+          <div>
+            <h3>{c.ong.parceria.titulo}</h3>
+            <p>{c.ong.parceria.texto}</p>
+          </div>
+        </div>
+        <div class="cabeca-secao passos__cabeca" data-r>
+          <span class="rotulo">Passo a passo</span>
+          <h3 class="passos__titulo">Do evento criado ao check-in.</h3>
+        </div>
+        <ol class="passos" data-r>
+          {
+            c.ong.passos.map((p) => (
+              <li>
+                <h3>{p.titulo}</h3>
+                <p>{p.texto}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="trocar" data-r>
+          Vai organizar como empresa, produtora ou pessoa? <button type="button" data-escolher="organizador">Ver o caminho do organizador</button>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <section class="secao" id="solidario" aria-labelledby="solidario-titulo">
+    <div class="conteiner">
+      <div class="cabeca-mascote" data-r>
+        <div class="cabeca-secao">
+          <span class="rotulo">{c.solidario.rotulo}</span>
+          <h2 id="solidario-titulo">{c.solidario.titulo}</h2>
+          <p class="lead">{c.solidario.lead}</p>
+        </div>
+        <Image class="mascote cabeca-mascote__img cabeca-mascote__img--alto" src={caixas} alt="" width={150} />
+      </div>
+      <div class="antes-depois" data-r>
+        <div class="antes-depois__item">
+          <span class="rotulo">Como é hoje</span>
+          <p>{c.solidario.hoje}</p>
+        </div>
+        <div class="antes-depois__item antes-depois__item--dugood">
+          <span class="rotulo">Com a DuGood</span>
+          <p>{c.solidario.dugood}</p>
+        </div>
+      </div>
+      <ul class="ganhos" data-r>
         {
-          c.escala.itens.map((i, n) => (
-            <li class={`escala__item escala__item--${n}`}>
-              <span class="escala__bolhas" aria-hidden="true">
-                {Array.from({ length: n * 2 + 1 }, () => <i />)}
-              </span>
-              <span class="rotulo">{i.tamanho}</span>
-              <h3>{i.titulo}</h3>
-              <p>{i.texto}</p>
+          c.solidario.ganhos.map((g) => (
+            <li>
+              <strong>{g.titulo}</strong> {g.texto}
             </li>
           ))
         }
-      </ol>
+      </ul>
       <div class="quem" data-r>
         <span>Quem pode organizar:</span>
-        {c.escala.quem.map((q) => <span class="quem__chip">{q}</span>)}
+        {c.solidario.quem.map((q) => <span class="quem__chip">{q}</span>)}
       </div>
     </div>
   </section>
 
-  <section class="secao secao--nevoa" id="como-funciona">
-    <div class="conteiner">
-      <div class="cabeca-secao" data-r>
-        <span class="rotulo">{c.modelos.rotulo}</span>
-        <h2>{c.modelos.titulo}</h2>
-        <p class="lead">{c.modelos.lead}</p>
-      </div>
-      <div class="modelos" data-r>
-        {
-          c.modelos.itens.map((m, n) => (
-            <article class:list={['modelo', { 'modelo--destaque': n === 1 }]}>
-              <span class="modelo__rotulo">{m.rotulo}</span>
-              <h3>{m.titulo}</h3>
-              <p>{m.texto}</p>
-            </article>
-          ))
-        }
-      </div>
-
-      <div class="duo transparencia">
-        <div data-r>
-          <Image class="mascote transparencia__mascote" src={coracao} alt="" width={140} />
-          <h3 class="transparencia__titulo">{c.modelos.transparencia.titulo}</h3>
-          <Lista itens={c.modelos.transparencia.itens} />
-        </div>
-        <Print
-          nome="organizador-distribuicao"
-          tipo="janela"
-          alt="Divisão de um evento vendido pelo organizador: a parte de cada ONG, a tarifa e quanto fica para ele em cada ingresso"
-          legenda="Quanto fica de cada venda, ingresso por ingresso"
-        />
-      </div>
-    </div>
-  </section>
-
-  <section class="secao" id="participante">
+  <section class="secao secao--nevoa" id="participante">
     <div class="conteiner">
       <div class="cabeca-mascote" data-r>
         <div class="cabeca-secao">
@@ -103,31 +255,15 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
           <h2>{c.participante.titulo}</h2>
           <p class="lead">{c.participante.lead}</p>
         </div>
-        <Image class="mascote cabeca-mascote__img" src={joinha} alt="" width={150} />
+        <Image class="mascote cabeca-mascote__img" src={qrcode} alt="" width={150} />
       </div>
       <div class="trio">
         {c.participante.telas.map((t) => <Print nome={t.print} alt={t.alt} legenda={t.legenda} />)}
       </div>
-
-      <div class="cabeca-secao passos__cabeca" data-r>
-        <span class="rotulo">{c.passos.rotulo}</span>
-        <h3 class="passos__titulo">{c.passos.titulo}</h3>
-        <p class="lead">{c.passos.lead}</p>
-      </div>
-      <ol class="passos" data-r>
-        {
-          c.passos.itens.map((p) => (
-            <li>
-              <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
-  <section class="secao secao--nevoa" id="personalize">
+  <section class="secao" id="personalize">
     <div class="conteiner">
       <div class="cabeca-mascote" data-r>
         <div class="cabeca-secao">
@@ -141,36 +277,76 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
     </div>
   </section>
 
-  <section class="secao" id="comunicacao">
+  <section class="secao secao--nevoa" id="portaria">
+    <div class="conteiner">
+      <div class="duo">
+        <div data-r>
+          <span class="rotulo">{c.portaria.rotulo}</span>
+          <Image class="mascote fila" src={fila} alt="" width={300} />
+          <h2 class="recurso__titulo">{c.portaria.titulo}</h2>
+          <p class="lead">{c.portaria.lead}</p>
+          <Lista itens={c.portaria.itens} />
+        </div>
+        <Print nome="organizador-inscritos" tipo="janela" alt="Página de um evento no painel: arrecadado, inscritos, check-ins e a lista de inscritos com busca, planilha e PDF" />
+      </div>
+
+      <div data-caminho="organizador">
+        <div class="duo duo--inverso recurso">
+          <div data-r>
+            <span class="rotulo">{c.financeiro.rotulo}</span>
+            <h2 class="recurso__titulo">{c.financeiro.titulo}</h2>
+            <Lista itens={c.financeiro.itens} />
+          </div>
+          <Print nome="organizador-recebimento" tipo="janela" alt="Configurações de recebimento do organizador: conta Stripe pronta, tarifas do cartão e do Pix e a frequência dos repasses" />
+        </div>
+
+        <div class="cabeca-secao recurso" data-r>
+          <span class="rotulo">{c.painel.rotulo}</span>
+          <h2>{c.painel.titulo}</h2>
+          <p class="lead">{c.painel.lead}</p>
+        </div>
+        <GaleriaAbas id="organizador" painel="Painel do organizador" abas={c.painel.abas} />
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="incluso">
     <div class="conteiner">
       <div class="cabeca-mascote" data-r>
         <div class="cabeca-secao">
-          <span class="rotulo">{c.comunicacao.rotulo}</span>
-          <h2>{c.comunicacao.titulo}</h2>
-          <p class="lead">{c.comunicacao.lead}</p>
+          <span class="rotulo"><span data-caminho="organizador">{c.incluso.rotulo}</span><span data-caminho="ong">{c.incluso.rotuloOng}</span></span>
+          <h2>{c.incluso.titulo}</h2>
         </div>
-        <Image class="mascote cabeca-mascote__img" src={balao} alt="" width={150} />
+        <Image class="mascote cabeca-mascote__img" src={lupa} alt="" width={150} />
       </div>
-      {
-        c.comunicacao.blocos.map((b, n) => (
-          <div class:list={['duo', 'recurso', { 'duo--inverso': n % 2 === 1 }]}>
-            <div data-r>
-              <span class="rotulo">{b.rotulo}</span>
-              <h3 class="recurso__titulo">{b.titulo}</h3>
-              <p class="lead">{b.texto}</p>
-            </div>
-            <Print nome={b.print} tipo="janela" alt={b.alt} />
-          </div>
-        ))
-      }
+      <div>
+        <Cartoes itens={c.incluso.itens} />
+      </div>
+      <div class="decisao onda onda--cartao" data-r>
+        <Onda sizes="(min-width: 1200px) 1100px, 100vw" />
+        <div>
+          <h3>Pronto para o seu primeiro evento?</h3>
+          <p>Falamos com você {retornoOrganizador} e ajudamos a montar o evento do começo ao fim.</p>
+        </div>
+        <div class="botoes">
+          <a class="botao" href="#contato">Fale com a DuGood</a>
+          {
+            whatsapp && (
+              <a class="botao botao--claro" href={whatsapp} target="_blank" rel="noopener">
+                <Icone nome="whatsapp" /> WhatsApp
+              </a>
+            )
+          }
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="secao secao--nevoa">
     <div class="conteiner duo">
-      <Cartoes itens={c.recursos} duas />
+      <Cartoes itens={c.outros} duas />
       <div class="historia" data-r>
-        <Image class="mascote" src={trofeu} alt="" width={200} />
+        <Image class="mascote" src={festa} alt="" width={200} />
         <span class="rotulo">{c.historia.rotulo}</span>
         <h2>{c.historia.titulo}</h2>
         <p class="lead">{c.historia.lead}</p>
@@ -178,60 +354,315 @@ const artigos = (await posts()).filter((p) => p.data.publico === 'organizador' |
     </div>
   </section>
 
-  <section class="secao" id="painel">
-    <div class="conteiner">
-      <div class="cabeca-secao" data-r>
-        <span class="rotulo">{c.painel.rotulo}</span>
-        <h2>{c.painel.titulo}</h2>
-      </div>
-      <GaleriaAbas id="organizador" painel="Painel do organizador" abas={c.painel.abas} />
-    </div>
-  </section>
-
-  <section class="secao secao--nevoa">
-    <div class="conteiner">
-      <Cartoes itens={c.outros} />
-    </div>
-  </section>
-
   <LeiaTambem titulo="Boas práticas sociais." posts={artigos} mais={{ texto: 'Ver o tema completo', href: '/blog/categoria/impacto-social' }} />
 
-  <Perguntas titulo="Dúvidas sobre eventos sociais." perguntas={c.pagina.perguntas} nevoa />
+  <Perguntas titulo="Dúvidas sobre eventos." perguntas={c.pagina.perguntas} nevoa />
 
   <Contato publico="organizador" {...c.contato} mascote={celular} />
 </Base>
 
+<script>
+  // Troca de caminho: mostra só o conteúdo do perfil escolhido, guarda no endereço (?perfil=ong) e
+  // leva a pessoa ao começo do caminho. No formulário, a opção "Sou uma ONG" acompanha a escolha.
+  const raiz = document.documentElement;
+  const opcoes = [...document.querySelectorAll<HTMLButtonElement>('.perfil__opcao')];
+
+  const aplicar = (perfil: string) => {
+    raiz.dataset.caminho = perfil;
+    for (const o of opcoes) o.setAttribute('aria-checked', String(o.dataset.escolher === perfil));
+    const caixaOng = document.querySelector<HTMLInputElement>('[data-form-contato] [data-interesse-id="ong"]');
+    if (caixaOng) caixaOng.checked = perfil === 'ong';
+  };
+  aplicar(raiz.dataset.caminho === 'ong' ? 'ong' : 'organizador');
+
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-escolher]')) {
+    b.addEventListener('click', () => {
+      const perfil = b.dataset.escolher!;
+      aplicar(perfil);
+      const u = new URL(location.href);
+      if (perfil === 'ong') u.searchParams.set('perfil', 'ong');
+      else u.searchParams.delete('perfil');
+      history.replaceState(null, '', u);
+      document.getElementById('caminho')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Setas do teclado no grupo de opções, como num grupo de rádios
+  document.querySelector('.perfil__opcoes')?.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+    e.preventDefault();
+    const atual = opcoes.findIndex((o) => o.getAttribute('aria-checked') === 'true');
+    const prox = opcoes[(atual + (k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1) + opcoes.length) % opcoes.length];
+    aplicar(prox.dataset.escolher!);
+    prox.focus();
+  });
+</script>
+
+<style is:global>
+  /* Caminhos por perfil: com JS, só o do perfil escolhido aparece; sem JS, aparecem os dois */
+  html[data-caminho='ong'] [data-caminho='organizador'],
+  html[data-caminho='organizador'] [data-caminho='ong'] {
+    display: none !important;
+  }
+  html:not([data-caminho]) .perfil {
+    display: none;
+  }
+</style>
+
 <style>
-  .modelos {
+  /* Abertura: dois celulares sobrepostos */
+  .telas {
+    position: relative;
+    width: min(100%, 420px);
+    display: flex;
+    justify-content: flex-end;
+  }
+  .telas :global(.telas__frente) {
+    position: relative;
+    z-index: 1;
+    width: 62%;
+    max-width: 270px;
+  }
+  .telas :global(.telas__tras) {
+    position: absolute;
+    left: 4%;
+    top: 36px;
+    width: 52%;
+    max-width: 230px;
+    transform: rotate(-6deg);
+    opacity: 0.95;
+  }
+  @media (max-width: 640px) {
+    .telas :global(.telas__tras) {
+      display: none;
+    }
+    .telas {
+      justify-content: center;
+    }
+  }
+  .cabeca-mascote__img--alto {
+    width: 110px;
+  }
+  .trocar__mascote {
+    width: 56px;
+    height: auto;
+    margin: 0 6px 0 0;
+  }
+  .fila {
+    display: block;
+    width: min(100%, 300px);
+    height: auto;
+    margin-bottom: 16px;
+  }
+  .ong__mascote {
+    display: block;
+    width: 110px;
+    height: auto;
+    margin-bottom: 12px;
+  }
+  /* Seletor de perfil na abertura */
+  .perfil__pergunta {
+    margin: 8px 0 12px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .perfil__opcoes {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+  .perfil__opcao {
+    display: grid;
+    gap: 4px;
+    text-align: left;
+    padding: 16px 18px 16px 48px;
+    position: relative;
+    border-radius: var(--raio);
+    border: 1.5px solid rgb(255 255 255 / 0.5);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s var(--curva);
+  }
+  .perfil__opcao::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 19px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    transition: box-shadow 0.2s;
+  }
+  .perfil__opcao:hover {
+    background: rgb(255 255 255 / 0.16);
+    transform: translateY(-1px);
+  }
+  .perfil__opcao[aria-checked='true'] {
+    background: #fff;
+    border-color: #fff;
+    color: var(--verde-escuro);
+  }
+  .perfil__opcao[aria-checked='true']::before {
+    box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 10px var(--verde-escuro);
+    border-color: var(--verde-escuro);
+  }
+  .perfil__opcao:focus-visible {
+    outline: 3px solid var(--verde-claro-2);
+    outline-offset: 3px;
+  }
+  .perfil__opcao strong {
+    font-size: 1rem;
+  }
+  .perfil__opcao span {
+    font-size: 0.88rem;
+    opacity: 0.85;
+  }
+  .perfil__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 16px 0 0;
+  }
+  .perfil__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-weight: 600;
+  }
+  /* A abertura tem a pergunta em vez dos botões: os botões ocupam a largura toda */
+  :global(.heroi .botoes:has(.perfil)) {
+    display: block;
+  }
+  .destaques {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+  .destaques__item {
+    display: grid;
+    gap: 6px;
+    padding: 20px 22px;
+    border-radius: var(--raio);
+    background: var(--nevoa);
+    border-left: 4px solid var(--cinza-1);
+  }
+  .destaques__item--1 {
+    background: var(--verde-claro);
+    border-left-color: var(--verde);
+  }
+  .destaques__item--2 {
+    border-left-color: var(--verde-escuro);
+  }
+  .destaques__item strong {
+    font: 700 1.15rem/1.2 var(--titulo);
+    color: var(--verde-escuro);
+  }
+  .destaques__item span {
+    color: var(--tinta-suave);
+    font-size: 0.92rem;
+  }
+  .nota {
+    margin: 14px 0 0;
+    font-size: 0.88rem;
+    color: var(--tinta-fraca);
+  }
+  .trocar {
+    margin: clamp(40px, 6vw, 56px) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 10px;
+    color: var(--tinta-suave);
+  }
+  .trocar button {
+    font: 600 1rem var(--texto);
+    color: var(--verde-texto);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .parceria {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    padding: clamp(24px, 4vw, 40px);
+  }
+  .parceria > div {
+    flex: 1 1 320px;
+  }
+  .parceria h3 {
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    margin: 0 0 8px;
+  }
+  .parceria p {
+    margin: 0;
+  }
+  .parceria__mascote {
+    width: 130px;
+    height: auto;
+  }
+  /* Ingresso solidário: como é hoje e com a DuGood */
+  .antes-depois {
     display: grid;
     gap: 20px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   }
-  .modelo {
-    background: var(--branco);
+  .antes-depois__item {
     border-radius: var(--raio);
     padding: 28px;
-    box-shadow: var(--sombra);
+    background: var(--nevoa);
   }
-  .modelo--destaque {
-    background: var(--verde-claro);
-    box-shadow: none;
-  }
-  .modelo__rotulo {
-    display: inline-block;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--verde-texto);
-    margin-bottom: 10px;
-  }
-  .modelo h3 {
-    font-size: 1.3rem;
-    margin: 0 0 8px;
-  }
-  .modelo p {
+  .antes-depois__item p {
+    margin: 8px 0 0;
     color: var(--tinta-suave);
+  }
+  .antes-depois__item--dugood {
+    background: var(--verde-claro);
+  }
+  .antes-depois__item--dugood p {
+    color: var(--tinta);
+  }
+  .ganhos {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: grid;
+    gap: 12px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    color: var(--tinta-suave);
+  }
+  .ganhos strong {
+    color: var(--verde-escuro);
+  }
+  /* Faixa de decisão depois do que está incluso */
+  .decisao {
+    margin-top: clamp(40px, 6vw, 64px);
+    border-radius: var(--raio);
+    padding: clamp(24px, 4vw, 40px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+  }
+  .decisao h3 {
+    color: #fff;
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    margin: 0 0 6px;
+  }
+  .decisao p {
     margin: 0;
   }
   .transparencia {
