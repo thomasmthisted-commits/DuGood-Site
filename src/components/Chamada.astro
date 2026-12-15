@@ -26,7 +26,7 @@ const { titulo, texto, botoes, mascote } = Astro.props;
         {botoes.map((b, i) => <a class:list={['botao', { 'botao--claro': i > 0 }]} href={b.href}>{b.texto}</a>)}
       </div>
     </div>
-    <Image class="mascote chamada__mascote" src={mascote} alt="" width={260} />
+    <Image class="mascote chamada__mascote" src={mascote} alt="" width={260} densities={[1, 2]} />
   </div>
 </section>
 

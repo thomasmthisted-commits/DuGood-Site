@@ -84,249 +84,213 @@ export const pagina: Pagina = {
 };
 
 export const heroi = {
-  rotulo: 'Eventos sociais',
-  titulo: 'Seu evento com impacto social em cada ingresso.',
-  lead: 'Ingressos, lotes, portaria e financeiro num lugar só, com uma causa em cada venda.',
-  leads: {
-    organizador: 'Para organizadores, empresas e produtoras: ingressos, lotes, portaria e financeiro num lugar só, e uma parte de cada venda para uma ONG que você escolhe.',
-    ong: 'Para ONGs: cada inscrição vira uma doação para a sua causa, com ingresso por QR Code, check-in pelo celular e tudo o que o evento precisa num só painel.',
-  } satisfies Record<Perfil, string>,
+  rotulo: 'Ingresso solidário',
+  titulo: 'O ingresso que já vem com a doação.',
+  lead: 'Sem caminhão, sem estoque, sem quilo de alimento: uma parte de cada ingresso vira dinheiro para uma ONG, que usa onde mais precisa.',
   pergunta: 'Quem vai organizar o evento?',
 };
 
-/** Organizador: a taxa e o simulador de quanto vai para a causa */
-export const taxa: Secao & { destaques: Item[]; garantias: Item[]; nota: string } = {
-  rotulo: 'Quanto custa',
+/** A tese, logo depois da abertura: três ideias, a terceira muda com o caminho (taxa baixa ou taxa zero) */
+export const tese: Secao & { itens: (Item & { icone: ItemIcone['icone']; ong?: Item })[] } = {
+  rotulo: 'A nossa tese',
+  titulo: 'Doar no ingresso é mais simples, mais transparente e rende mais.',
+  itens: [
+    {
+      icone: 'pacote',
+      titulo: 'Sem logística nem estoque',
+      texto: 'Nada de arrecadar, separar, guardar e levar alimentos. O quilo nem sempre é o que a ONG mais precisa; o dinheiro, sim.',
+    },
+    {
+      icone: 'ingresso',
+      titulo: 'A doação já vem no ingresso',
+      texto: 'Quem compra não leva nada: a doação está no preço e chega à ONG com valor rastreável e prestação de contas.',
+    },
+    {
+      icone: 'porcento',
+      titulo: 'Taxa baixa, com a doação inclusa',
+      texto: `${taxaDuGood} para a DuGood e pelo menos ${ongMinima} para a causa: no mínimo ${minimoTotal} saem do ingresso, e metade disso vira doação.`,
+      ong: { titulo: 'Taxa zero para a ONG', texto: 'No evento que a própria ONG organiza, a DuGood não cobra taxa: incidem só as tarifas do Pix ou do cartão.' },
+    },
+  ],
+};
+
+/** Organizador: o simulador de quanto vai para a causa */
+export const taxa: Secao & { garantias: ItemIcone[]; nota: string } = {
+  rotulo: 'Faça a conta',
   titulo: `Taxa de ${taxaDuGood}. E você escolhe quanto doa.`,
-  lead: `Em muitas plataformas de ingressos, a taxa de serviço fica perto de ${taxaEventos.mercado}% e nada vai para uma causa. Na DuGood, a taxa é ${taxaDuGood} e pelo menos ${ongMinima} de cada venda vai para uma ONG: no mínimo, ${minimoTotal} saem do ingresso, e metade disso vira doação. Daí para cima, quem decide é você.`,
-  destaques: [
-    { titulo: `${taxaDuGood} para a DuGood`, texto: 'A plataforma completa, sem mensalidade nem plano pago.' },
-    { titulo: `A partir de ${ongMinima} para a causa`, texto: 'Para até cinco ONGs, em todos os ingressos ou só em alguns. Até tudo, se quiser.' },
-    { titulo: 'O resto é seu', texto: 'Direto na sua conta, a cada venda, com o comprovante no seu nome.' },
-  ],
+  lead: `Em muitas plataformas de ingressos, a taxa de serviço fica perto de ${taxaEventos.mercado}% e nada vai para uma causa. Aqui, o mínimo para a causa é ${ongMinima}, e daí para cima quem decide é você: arraste e veja.`,
   garantias: [
-    { titulo: 'Cada ONG aprova.', texto: 'A parceria só vale depois que ela aprova, vendo exatamente o que vai receber.' },
-    { titulo: 'Repasse automático.', texto: 'A DuGood transfere a parte de cada ONG. Você não repassa nada.' },
-    { titulo: 'Quem compra, vê.', texto: 'Na página do evento, quanto vai para cada instituição.' },
-    { titulo: 'Novos doadores para a ONG,', texto: 'que passa a divulgar o seu evento para a rede dela.' },
+    { icone: 'escudo', titulo: 'Cada ONG aprova', texto: 'vendo exatamente o que vai receber.' },
+    { icone: 'repetir', titulo: 'Repasse automático', texto: 'da parte de cada ONG. Você não repassa nada.' },
+    { icone: 'busca', titulo: 'Quem compra, vê', texto: 'quanto vai para cada instituição.' },
+    { icone: 'usuarios', titulo: 'Novos doadores', texto: 'para a ONG, que divulga o seu evento.' },
   ],
-  nota: 'Simulação sem as tarifas do Pix ou do cartão (Stripe): em cada evento você escolhe se fica com elas ou se o comprador paga. A doação extra de quem compra vai 100% para a causa, além da parte que você definir.',
+  nota: 'Simulação sem as tarifas do Pix ou do cartão (Stripe): em cada evento você escolhe se fica com elas ou se o comprador paga. A doação extra de quem compra vai 100% para a causa.',
 };
 
 /** ONG: o evento beneficente sem taxa */
-export const ong: Secao & { itens: Item[]; parceria: Item; passos: Item[] } = {
+export const ong: Secao & { itens: Item[]; parceria: Item } = {
   rotulo: 'Para ONGs',
   titulo: 'Taxa zero no evento da sua ONG.',
-  lead: 'A ONG cria o evento direto no painel dela, e cada inscrição é uma doação para a ONG. A DuGood não cobra taxa sobre as inscrições nem pelas ferramentas.',
+  lead: 'A ONG cria o evento direto no painel dela, e cada inscrição é uma doação para a ONG. Sem taxa da DuGood sobre as inscrições e sem pagar pelas ferramentas.',
   itens: [
-    { titulo: 'Sem taxa da DuGood.', texto: 'Incidem só as tarifas do Pix ou do cartão (Stripe), que a ONG pode deixar o participante cobrir.' },
-    { titulo: 'A inscrição é a doação,', texto: 'com doação mínima, meta de arrecadação e a doação extra de quem quiser dar mais.' },
-    { titulo: 'Ingressos, lotes e produtos,', texto: 'com o ingresso por QR Code no e-mail e o check-in pelo celular da equipe.' },
-    { titulo: 'Times, sorteios e avisos', texto: 'para engajar quem se inscreve, do primeiro inscrito ao último check-in.' },
-    { titulo: 'Vitrine no app:', texto: 'o evento aparece em Eventos Beneficentes para os doadores da DuGood e tem link próprio para divulgar.' },
+    { titulo: 'A inscrição é a doação,', texto: 'com doação mínima, meta e a doação extra de quem quiser dar mais.' },
+    { titulo: 'Tarifas do Pix ou do cartão', texto: '(Stripe), que a ONG pode deixar o participante cobrir.' },
+    { titulo: 'Vitrine no app:', texto: 'o evento aparece em Eventos Beneficentes para os doadores da DuGood.' },
   ],
   parceria: {
     titulo: 'Eventos de terceiros em favor da sua ONG.',
-    texto: 'Empresas, produtoras e organizadores escolhem ONGs aprovadas pela DuGood e destinam a elas uma parte de cada venda. A sua ONG vê exatamente o que vai receber, aprova antes de o evento ir ao ar, recebe o repasse automático e ganha novos doadores.',
+    texto: 'Empresas e produtoras escolhem ONGs aprovadas pela DuGood e destinam a elas uma parte de cada venda. A ONG aprova antes, recebe o repasse automático e ganha novos doadores.',
   },
-  passos: [
-    { titulo: 'Fale com a DuGood', texto: `Pelo formulário ou pelo WhatsApp. Falamos com você ${retornoOrganizador} e cadastramos a ONG, se ela ainda não estiver na DuGood.` },
-    { titulo: 'Crie o evento no painel', texto: 'Data, local, ingressos, doação mínima e meta, com fotos e descrição.' },
-    { titulo: 'Inscrições abertas', texto: 'Cada inscrição gera um ingresso com QR Code no e-mail de confirmação.' },
-    { titulo: 'Check-in na entrada', texto: 'O celular lê o ingresso e confirma a presença, com o histórico de todas as validações.' },
+};
+
+/** Passo a passo de cada caminho */
+export const passos: Secao & { organizador: Item[]; ong: Item[] } = {
+  rotulo: 'Como funciona',
+  titulo: 'Do primeiro contato ao check-in.',
+  organizador: [
+    { titulo: 'Fale com a DuGood', texto: `Formulário ou WhatsApp. Falamos com você ${retornoOrganizador} e criamos o seu acesso.` },
+    { titulo: 'Monte o evento', texto: 'Ingressos, lotes e produtos, com o Du explicando cada etapa.' },
+    { titulo: 'Escolha as ONGs', texto: 'Até cinco, cada uma com o seu percentual. Elas aprovam e o evento vai ao ar.' },
+    { titulo: 'Venda e faça o check-in', texto: 'O ingresso chega por e-mail e a equipe valida pelo celular.' },
+  ],
+  ong: [
+    { titulo: 'Fale com a DuGood', texto: `Formulário ou WhatsApp. Falamos com você ${retornoOrganizador} e cadastramos a ONG, se preciso.` },
+    { titulo: 'Crie o evento no painel', texto: 'Data, local, ingressos, doação mínima e meta, com fotos.' },
+    { titulo: 'Inscrições abertas', texto: 'Cada inscrição gera um ingresso com QR Code no e-mail.' },
+    { titulo: 'Check-in na entrada', texto: 'O celular lê o ingresso e confirma a presença.' },
   ],
 };
 
-/** O ingresso solidário no lugar do quilo de alimento */
-export const solidario: Secao & { hoje: string; dugood: string; ganhos: Item[]; quem: string[] } = {
-  rotulo: 'No lugar do quilo de alimento',
-  titulo: 'O ingresso solidário, sem caminhão nem estoque.',
-  lead: 'Não precisa ser um grande evento beneficente: de um jantar entre amigos a um evento de 20 mil pessoas, qualquer encontro pode ter uma causa.',
-  hoje: 'Arrecadar, separar, armazenar e levar alimentos até a instituição. Validade, volume e transporte ficam por sua conta, e o quilo nem sempre é o que a ONG mais precisa.',
-  dugood: 'A doação já está no ingresso e chega em dinheiro à ONG, que usa onde precisa. Sem logística, com valor rastreável e prestação de contas.',
-  ganhos: [
-    { titulo: 'Mais simples', texto: 'para quem compra: um clique, sem levar nada.' },
-    { titulo: 'Mais transparente:', texto: 'você sabe quanto foi e para quem.' },
-    { titulo: 'Mais impactante:', texto: 'impacto em reais, não em quilos.' },
-  ],
-  quem: ['Empresas', 'Produtoras', 'Assessorias esportivas', 'Times', 'Coletivos', 'Pessoas', 'ONGs'],
-};
-
-/** A escolha das ONGs: curadoria da DuGood */
-export const instituicoes: Secao & { itens: Item[] } = {
-  rotulo: 'Você escolhe a instituição',
-  titulo: 'ONGs parceiras, já aprovadas pela DuGood.',
-  itens: [
-    { titulo: 'Curadoria da DuGood:', texto: 'só aparecem instituições aprovadas e prontas para receber.' },
-    { titulo: 'Busca por nome,', texto: 'com a causa e a cidade de cada uma.' },
-    { titulo: 'Até cinco ONGs', texto: 'no mesmo evento, cada uma com o seu percentual.' },
-    { titulo: 'Você define o valor:', texto: `a partir de ${ongMinima}, e a doação extra de quem compra vai 100% para a causa.` },
-  ],
-};
-
-/** O evento se monta em etapas */
-export const montar: Secao & { itens: Item[] } = {
-  rotulo: 'Simples de montar',
-  titulo: 'O evento se monta em etapas, com o Du ao lado.',
-  itens: [
-    { titulo: 'Sem formulário gigante:', texto: 'Informações, Configurações, Distribuição e Publicação.' },
-    { titulo: 'O Du explica cada etapa', texto: 'e destaca o que falta preencher.' },
-    { titulo: 'Veja como a página fica', texto: 'antes de enviar.' },
-    { titulo: 'Depois de no ar,', texto: 'cada bloco se edita na própria página do evento.' },
-  ],
-};
-
-export const passos: Secao & { itens: Item[] } = {
-  rotulo: 'Passo a passo',
-  titulo: 'Do cadastro ao check-in.',
-  lead: 'Sem planilha de pagamentos e sem lista no papel na porta.',
-  itens: [
-    { titulo: 'Fale com a DuGood', texto: `Pelo formulário ou pelo WhatsApp. Criamos a sua conta de organizador e falamos com você ${retornoOrganizador}.` },
-    { titulo: 'Monte o evento', texto: 'Data, local, ingressos, lotes e produtos, com o Du explicando cada etapa.' },
-    { titulo: 'Escolha as ONGs', texto: 'Uma parte para até cinco ONGs ou 100% para uma. O evento vai ao ar quando elas aprovam.' },
-    { titulo: 'Venda e faça o check-in', texto: 'O ingresso chega por e-mail e a equipe valida o QR Code pelo celular.' },
-  ],
-};
-
-/** O que o participante vê (prints de celular) */
-export const participante: Secao & { telas: { print: string; legenda: string; alt: string }[] } = {
-  rotulo: 'A experiência de quem compra',
-  titulo: 'Comprar leva menos de um minuto, no celular.',
-  lead: 'Com ou sem cadastro: nome, telefone e e-mail, e você escolhe os dados extras (CPF, nascimento, endereço). Pix ou cartão, com o preço do lote atual e o total na tela. E quem compra ganha pontos pela parte que vai para a causa e troca por benefícios nas marcas parceiras.',
-  telas: [
-    { print: 'evento-venda', legenda: 'A página do evento', alt: 'Página de uma corrida solidária no app DuGood, com data, horário, local, prazo das inscrições e o botão Comprar ingresso' },
-    { print: 'inscricao-venda', legenda: 'Lotes, produtos e pontos', alt: 'Compra do ingresso no app DuGood: dados do comprador, kits no segundo lote, camiseta extra, total e os pontos que ele ganha' },
-    { print: 'email-ingresso-venda', legenda: 'O ingresso no e-mail, com QR Code', alt: 'E-mail com o ingresso da corrida solidária, as informações do evento e o QR Code para a entrada' },
-  ],
-};
-
-/** Ingresso, portaria e inscritos */
-export const portaria: Secao & { itens: Item[] } = {
-  rotulo: 'Ingresso, portaria e inscritos',
-  titulo: 'Quem comprou, quem entrou e quanto entrou, numa tela.',
-  lead: 'QR Code no e-mail e check-in no celular da equipe.',
-  itens: [
-    { titulo: 'Um ingresso por participante,', texto: 'por e-mail, em PDF e na carteira do celular.' },
-    { titulo: 'A equipe escaneia pelo celular,', texto: 'sem aparelho extra. Ingresso usado não passa duas vezes.' },
-    { titulo: 'Staff só na portaria,', texto: 'sem ver valores, e a lista de inscritos em PDF para o plano B.' },
-    { titulo: 'Lista com busca e filtros', texto: 'por ingresso, lote e situação, em planilha ou PDF num clique.' },
-    { titulo: 'Cortesias e inscrição manual,', texto: 'com ingresso e QR Code.' },
-  ],
-};
-
-/** O financeiro do organizador */
-export const financeiro: Secao & { itens: Item[] } = {
-  rotulo: 'Financeiro',
-  titulo: 'O dinheiro cai na sua conta, sem intermediário.',
-  itens: [
-    { titulo: 'Conta Stripe própria,', texto: 'no seu CPF ou CNPJ. O comprovante sai no seu nome.' },
-    { titulo: 'Repasse ao banco', texto: 'diário, semanal, mensal ou quando você pedir.' },
-    { titulo: 'Extrato e relatório mensal', texto: 'em PDF e planilha, por evento.' },
-  ],
-};
-
-/** Tudo o que o organizador ajusta no evento (galeria com os prints das configurações) */
-export const personalize: Secao & { abas: Aba[] } = {
-  rotulo: 'Personalize tudo',
-  titulo: 'Cada detalhe do evento do seu jeito.',
-  lead: 'Da divisão do dinheiro ao e-mail do ingresso, tudo se ajusta na própria página do evento, bloco por bloco: também a visibilidade (público ou só com o link) e o prazo das inscrições.',
-  abas: [
+/** Tudo num lugar só: uma galeria de abas por caminho */
+export const plataforma: Secao & { organizador: Aba[]; ong: Aba[] } = {
+  rotulo: 'Tudo num lugar só',
+  titulo: 'Escolha um assunto e veja a tela.',
+  organizador: [
+    {
+      aba: 'Escolha das ONGs',
+      texto: 'ONGs parceiras já aprovadas pela DuGood, com causa e cidade. Até cinco no mesmo evento, cada uma com o seu percentual, a partir de 4%.',
+      print: 'organizador-instituicoes',
+      pendente: 'Escolha da instituição na criação do evento',
+    },
+    {
+      aba: 'Montagem em etapas',
+      texto: 'Informações, Configurações, Distribuição e Publicação, com o Du destacando o que falta e a prévia da página antes de enviar.',
+      print: 'organizador-montar',
+      pendente: 'Montagem do evento em etapas',
+    },
     {
       aba: 'Ingressos e lotes',
-      texto: 'Até 20 lotes por ingresso, que viram sozinhos por quantidade ou por data, ou à mão. Produtos junto (camiseta, kit, estacionamento) e o estoque de cada lote em tempo real.',
+      texto: 'Até 20 lotes por ingresso, que viram sozinhos por quantidade ou data. Produtos junto (camiseta, kit, estacionamento) e o estoque em tempo real.',
       print: 'organizador-lotes',
-      pendente: 'Bloco Ingressos e produtos com dois kits em lotes e a camiseta extra',
+      pendente: 'Bloco Ingressos e produtos',
     },
     {
-      aba: 'Dados da inscrição',
-      texto: 'Nome, telefone e e-mail de cada comprador, sempre. CPF, data de nascimento, endereço e empresa você escolhe se pede, como obrigatório ou opcional.',
-      print: 'organizador-dados-inscricao',
-      pendente: 'Bloco Dados da inscrição aberto, com CPF e data de nascimento obrigatórios',
-    },
-    {
-      aba: 'Quem paga a tarifa',
-      texto: 'Em cada evento, você escolhe se a tarifa do Pix ou do cartão fica com você ou se o comprador paga.',
-      print: 'organizador-taxa',
-      pendente: 'Aba Configurações com os blocos Dados da inscrição e Taxa de pagamento',
-    },
-    {
-      aba: 'E-mail e ingresso',
-      texto: 'A cara do seu evento: a sua capa no e-mail e no ingresso, as instruções de entrada e uma mensagem para quem comprou.',
-      print: 'organizador-email',
-      pendente: 'Bloco Ingresso e e-mail aberto, com a capa do evento e a prévia',
-    },
-    {
-      aba: 'Para onde vai o dinheiro',
-      texto: 'A parte de cada ONG, para até cinco ONGs, e quem recebe a doação extra, ou 100% para uma ONG. Cada ONG aprova antes de o evento ir ao ar.',
+      aba: 'Divisão de cada venda',
+      texto: 'Quanto vai para cada ONG, a tarifa e quanto fica com você, ingresso por ingresso. A DuGood repassa a parte das ONGs.',
       print: 'organizador-distribuicao',
       pendente: 'Aba Distribuição com a parte de cada ONG',
     },
     {
-      aba: 'Equipe na entrada',
-      texto: 'Um link para a sua equipe: quem entra pede acesso, você aprova, e a pessoa confirma as presenças pelo QR Code, sem ver valores.',
+      aba: 'Ingresso e e-mail',
+      texto: 'A sua capa no e-mail e no ingresso, as instruções de entrada e uma mensagem para quem comprou.',
+      print: 'organizador-email',
+      pendente: 'Bloco Ingresso e e-mail',
+    },
+    {
+      aba: 'Portaria e inscritos',
+      texto: 'QR Code lido pelo celular da equipe, sem aparelho extra; ingresso usado não passa duas vezes. Lista com busca, planilha, PDF e cortesias.',
+      print: 'organizador-inscritos',
+      pendente: 'Página de um evento com a lista de inscritos',
+    },
+    {
+      aba: 'Financeiro',
+      texto: 'Conta Stripe própria, no seu CPF ou CNPJ, com repasse ao banco diário, semanal, mensal ou quando pedir. Extrato e relatório mensal.',
+      print: 'organizador-recebimento',
+      pendente: 'Configurações, Recebimento',
+    },
+    {
+      aba: 'Painel em tempo real',
+      texto: 'Vendas, inscritos e check-ins de todos os eventos, e as estatísticas de cada um por dia, ingresso e lote.',
+      print: 'organizador-visao-geral',
+      pendente: 'Painel do organizador, Visão geral',
+    },
+  ],
+  ong: [
+    {
+      aba: 'Eventos da ONG',
+      texto: 'Os eventos da ONG no painel dela, com arrecadação, inscritos e check-ins de cada um.',
+      print: 'ong-painel-eventos',
+      pendente: 'Painel da ONG, Eventos',
+    },
+    {
+      aba: 'Ingressos e lotes',
+      texto: 'Ingressos e produtos com preço, estoque e lotes que viram sozinhos por quantidade ou data.',
+      print: 'organizador-lotes',
+      pendente: 'Bloco Ingressos e produtos',
+    },
+    {
+      aba: 'Dados da inscrição',
+      texto: 'Nome, telefone e e-mail sempre; CPF, nascimento, endereço e empresa você escolhe se pede.',
+      print: 'organizador-dados-inscricao',
+      pendente: 'Bloco Dados da inscrição',
+    },
+    {
+      aba: 'Quem paga a tarifa',
+      texto: 'A tarifa do Pix ou do cartão fica com a ONG, é somada ao valor ou o participante escolhe cobrir.',
+      print: 'organizador-taxa',
+      pendente: 'Blocos Dados da inscrição e Taxa de pagamento',
+    },
+    {
+      aba: 'Ingresso e e-mail',
+      texto: 'A capa do evento no e-mail e no ingresso, com as instruções de entrada.',
+      print: 'organizador-email',
+      pendente: 'Bloco Ingresso e e-mail',
+    },
+    {
+      aba: 'Portaria e equipe',
+      texto: 'Um link para a equipe: quem entra pede acesso, você aprova, e a pessoa confirma presenças pelo QR Code, sem ver valores.',
       print: 'organizador-staff',
       pendente: 'Aba Staff com o link e a equipe',
     },
   ],
 };
 
-export const painel: Secao & { abas: Aba[] } = {
-  rotulo: 'Painel do organizador',
-  titulo: 'Os números do evento em tempo real.',
-  lead: 'A visão geral de todos os seus eventos e as estatísticas de cada um: vendas por dia, por ingresso e por lote, check-ins e o que pede a sua atenção.',
-  abas: [
-    {
-      aba: 'Visão geral',
-      texto: 'Vendas, inscritos e check-ins de todos os eventos, as inscrições dos últimos dias e os próximos eventos.',
-      print: 'organizador-visao-geral',
-      pendente: 'Painel do organizador, Visão geral',
-    },
-    {
-      aba: 'Estatísticas',
-      texto: 'A curva das vendas e o que saiu de cada ingresso, lote e produto, com as doações extras.',
-      print: 'organizador-numeros',
-      pendente: 'Aba Estatísticas de um evento',
-    },
-    {
-      aba: 'Inscritos',
-      texto: 'Arrecadação, inscritos e check-ins do evento, a lista com busca, planilha e PDF, e as abas Informações, Configurações, Times, Staff e Estatísticas.',
-      print: 'organizador-inscritos',
-      pendente: 'Página de um evento com a lista de inscritos',
-    },
-    {
-      aba: 'Recebimento',
-      texto: 'A sua conta Stripe, as tarifas do Pix e do cartão e a frequência dos repasses para o banco.',
-      print: 'organizador-recebimento',
-      pendente: 'Configurações, Recebimento',
-    },
-    {
-      aba: 'Escanear ingressos',
-      texto: 'Na entrada, o celular lê o QR Code do ingresso e confirma a presença com um toque.',
-      print: 'organizador-scanner',
-      pendente: 'Scanner de ingressos com uma validação confirmada',
-    },
+/** O que o participante vê (prints de celular) */
+export const participante: Secao & { itens: Item[]; telas: { print: string; legenda: string; alt: string }[] } = {
+  rotulo: 'Para quem compra',
+  titulo: 'Menos de um minuto, no celular.',
+  itens: [
+    { titulo: 'Com ou sem cadastro:', texto: 'nome, telefone e e-mail, e os dados extras que você pedir.' },
+    { titulo: 'Pix ou cartão,', texto: 'com o preço do lote atual e o total na tela.' },
+    { titulo: 'Ingresso com QR Code', texto: 'por e-mail, em PDF e na carteira do celular.' },
+    { titulo: 'Pontos pela doação,', texto: 'trocados por benefícios nas marcas parceiras.' },
+  ],
+  telas: [
+    { print: 'evento-venda', legenda: 'A página do evento', alt: 'Página de uma corrida solidária no app DuGood, com data, horário, local, prazo das inscrições e o botão Comprar ingresso' },
+    { print: 'inscricao-venda', legenda: 'A compra', alt: 'Compra do ingresso no app DuGood: dados do comprador, kits no segundo lote, camiseta extra, total e os pontos que ele ganha' },
+    { print: 'email-ingresso-venda', legenda: 'O ingresso', alt: 'E-mail com o ingresso da corrida solidária, as informações do evento e o QR Code para a entrada' },
   ],
 };
 
-/** Tudo o que está incluso na taxa */
+/** Tudo o que está incluso */
 export const incluso: Secao & { rotuloOng: string; itens: ItemIcone[] } = {
   rotulo: `Tudo incluso nos ${taxaDuGood}`,
-  titulo: 'Uma plataforma completa, sem plano pago.',
-  // No caminho da ONG, o mesmo pacote sai sem custo
   rotuloOng: 'Tudo incluso, sem custo',
+  titulo: 'Uma plataforma completa, sem plano pago.',
   itens: [
-    { icone: 'calendario', titulo: 'Lotes e estoque', texto: 'Até 20 lotes por ingresso, por data ou quantidade.' },
-    { icone: 'presente', titulo: 'Produtos', texto: 'Camiseta, kit, estacionamento junto do ingresso.' },
-    { icone: 'recibo', titulo: 'Pix e cartão', texto: 'Compra sem cadastro, no celular ou no computador.' },
-    { icone: 'qr', titulo: 'Portaria', texto: 'QR Code, check-in pelo celular e staff só na entrada.' },
-    { icone: 'estrela', titulo: 'Cortesias', texto: 'Inscrição manual com ingresso e QR Code.' },
-    { icone: 'trofeu', titulo: 'Sorteios', texto: 'Entre os inscritos, com registro para conferência.' },
-    { icone: 'usuarios', titulo: 'Equipe', texto: 'Acesso por pessoa: ver, editar ou nada, por área.' },
-    { icone: 'mensagem', titulo: 'Três idiomas', texto: 'Português, inglês e espanhol para quem compra.' },
-    { icone: 'folha', titulo: 'Sua marca', texto: 'Capa própria no e-mail e no ingresso.' },
-    { icone: 'megafone', titulo: 'Avisos', texto: 'Atualizações por e-mail e notificação no app.' },
-    { icone: 'documento', titulo: 'Relatórios', texto: 'Extrato e relatório mensal em PDF e planilha.' },
-    { icone: 'codigo', titulo: 'Conectar IA', texto: 'Use o Claude ou o ChatGPT com o seu painel.' },
+    { icone: 'calendario', titulo: 'Lotes e estoque', texto: 'Até 20 lotes por ingresso.' },
+    { icone: 'presente', titulo: 'Produtos', texto: 'Camiseta, kit, estacionamento.' },
+    { icone: 'cartao', titulo: 'Pix e cartão', texto: 'Compra sem cadastro.' },
+    { icone: 'qr', titulo: 'Portaria', texto: 'Check-in pelo celular.' },
+    { icone: 'estrela', titulo: 'Cortesias', texto: 'Inscrição manual com QR Code.' },
+    { icone: 'trofeu', titulo: 'Sorteios', texto: 'Com registro para conferência.' },
+    { icone: 'usuarios', titulo: 'Equipe', texto: 'Acesso por pessoa e por área.' },
+    { icone: 'mensagem', titulo: 'Três idiomas', texto: 'Português, inglês e espanhol.' },
+    { icone: 'folha', titulo: 'Sua marca', texto: 'Capa no e-mail e no ingresso.' },
+    { icone: 'megafone', titulo: 'Avisos', texto: 'E-mail e notificação no app.' },
+    { icone: 'documento', titulo: 'Relatórios', texto: 'Extrato mensal em PDF e planilha.' },
+    { icone: 'codigo', titulo: 'Conectar IA', texto: 'Claude ou ChatGPT no seu painel.' },
   ],
 };
 
@@ -337,8 +301,8 @@ export const historia: Secao = {
 };
 
 export const outros: ItemIcone[] = [
-  { icone: 'folha', titulo: 'É uma ONG?', texto: 'A ONG cria os próprios eventos no painel, sem taxa da DuGood, e aceita os eventos que organizadores propõem em favor dela.', href: '/ongs' },
-  { icone: 'estrela', titulo: 'É uma empresa?', texto: 'Faça o seu evento com impacto social, patrocine um evento ou receba o evento no seu espaço, validando os ingressos como lojista parceiro.', href: '/empresas' },
+  { icone: 'folha', titulo: 'É uma ONG?', texto: 'Capte doações, emita recibos e organize eventos sem taxa da DuGood.', href: '/ongs' },
+  { icone: 'estrela', titulo: 'É uma empresa?', texto: 'Patrocine um evento ou receba o evento no seu espaço como lojista parceiro.', href: '/empresas' },
 ];
 
 export const contato = {
@@ -353,24 +317,30 @@ export const contato = {
   whatsapp: 'Olá, DuGood! Quero organizar um evento com vocês.',
 };
 
+const abas = (as: Aba[]) => lista(as.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })));
+
 export const markdown = (site: URL | undefined) =>
   juntar(
     cabecalho(pagina, site),
-    secao(`Para organizadores, empresas e produtoras: ${taxa.titulo.toLowerCase()}`, taxa.lead, lista(taxa.destaques.map((d) => ({ titulo: `${d.titulo}:`, texto: d.texto }))), 'Exemplos num ingresso de R$ 100, sem as tarifas do meio de pagamento:', lista([
-      `Com o mínimo (${ongMinima} para a causa): R$ 92 para o organizador, R$ 4 para a ONG e R$ 4 para a DuGood.`,
-      'Com 20% para a causa: R$ 76 para o organizador, R$ 20 para as ONGs e R$ 4 para a DuGood.',
-      `Em muitas plataformas de ingressos: cerca de R$ ${taxaEventos.mercado} de taxa e nada para uma causa.`,
-    ]), taxa.nota, lista(taxa.garantias)),
-    secao(instituicoes.titulo, lista(instituicoes.itens)),
-    secao(montar.titulo, lista(montar.itens)),
-    secao(`Passo a passo do organizador: ${passos.titulo.toLowerCase()}`, passos.lead, numerada(passos.itens)),
-    secao(`${ong.rotulo}: ${ong.titulo.toLowerCase()}`, ong.lead, lista(ong.itens), `**${ong.parceria.titulo}** ${ong.parceria.texto}`, numerada(ong.passos)),
-    secao(solidario.titulo, solidario.lead, `Como é hoje: ${solidario.hoje}`, `Com a DuGood: ${solidario.dugood}`, lista(solidario.ganhos), `Quem pode organizar: ${solidario.quem.join(', ').toLowerCase()}.`),
-    secao(participante.titulo, participante.lead),
-    secao(personalize.titulo, personalize.lead, lista(personalize.abas.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })))),
-    secao(portaria.titulo, portaria.lead, lista(portaria.itens)),
-    secao(financeiro.titulo, lista(financeiro.itens)),
-    secao(painel.titulo, painel.lead ?? '', lista(painel.abas.map((a) => ({ titulo: `${a.aba}:`, texto: a.texto })))),
+    secao(`${tese.rotulo}: ${tese.titulo.toLowerCase()}`, lista(tese.itens.map((i) => ({ titulo: `${i.titulo}:`, texto: i.texto }))), `Para ONGs: ${tese.itens[2].ong!.texto}`),
+    secao(
+      `Para organizadores, empresas e produtoras: ${taxa.titulo.replace('. E', ', e').replace('.', '').toLowerCase()}`,
+      taxa.lead,
+      'Exemplos num ingresso de R$ 100, sem as tarifas do meio de pagamento:',
+      lista([
+        `Com o mínimo (${ongMinima} para a causa): R$ 92 para o organizador, R$ 4 para a ONG e R$ 4 para a DuGood.`,
+        'Com 20% para a causa: R$ 76 para o organizador, R$ 20 para as ONGs e R$ 4 para a DuGood.',
+        `Em muitas plataformas de ingressos: cerca de R$ ${taxaEventos.mercado} de taxa e nada para uma causa.`,
+      ]),
+      taxa.nota,
+      lista(taxa.garantias.map((g) => ({ titulo: `${g.titulo}:`, texto: g.texto }))),
+    ),
+    secao(`${ong.rotulo}: ${ong.titulo.replace('Taxa', 'taxa').replace('.', '')}`, ong.lead, lista(ong.itens), `**${ong.parceria.titulo}** ${ong.parceria.texto}`),
+    secao(`${passos.rotulo} para organizadores: ${passos.titulo.toLowerCase().replace('.', '')}`, numerada(passos.organizador)),
+    secao(`${passos.rotulo} para ONGs`, numerada(passos.ong)),
+    secao(`${plataforma.rotulo}: organizador`, abas(plataforma.organizador)),
+    secao(`${plataforma.rotulo}: ONG`, abas(plataforma.ong)),
+    secao(participante.titulo, lista(participante.itens)),
     secao(`${incluso.rotulo} (para ONGs, sem custo): ${incluso.titulo.toLowerCase()}`, lista(incluso.itens.map((i) => ({ titulo: `${i.titulo}:`, texto: i.texto })))),
     secao(historia.titulo, historia.lead),
     perguntas(pagina.perguntas),

@@ -30,7 +30,7 @@ const destaques = (await posts()).filter((p) => p.data.destaque).slice(0, 3);
     <a class="botao botao--claro" href={appLink()} target="_blank" rel="noopener">Visitar o app</a>
     <Fragment slot="visual">
       <Print nome="inicio" alt="Tela inicial do app DuGood, com o total doado na plataforma e as causas populares" revelar={false} prioridade />
-      <Image class="mascote heroi__mascote" src={acenando} alt="" width={220} loading="eager" />
+      <Image class="mascote heroi__mascote" src={acenando} alt="" width={220} loading="eager" densities={[1, 2]} />
     </Fragment>
   </Heroi>
 
@@ -54,7 +54,7 @@ const destaques = (await posts()).filter((p) => p.data.destaque).slice(0, 3);
         {
           c.publicos.map((p, i) => (
             <a class="publico" href={p.pagina.rota}>
-              <Image class="mascote" src={mascotes[i]} alt="" width={160} />
+              <Image class="mascote" src={mascotes[i]} alt="" width={160} densities={[1, 2]} />
               <span class="rotulo">{p.rotulo}</span>
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
