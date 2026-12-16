@@ -24,8 +24,8 @@ const nomeOrganizacao: Record<Publico, string> = {
   organizador: 'Empresa, produtora ou grupo',
 };
 
-// Organizador: formulário curto (sem CNPJ, organização opcional). O público esperado vai para a
-// mensagem no Worker, sem campo novo no Base44.
+// Organizador: formulário curto (sem CNPJ, organização opcional, sem opções nem mensagem na tela;
+// o interesse marcado pelos botões e a simulação seguem em campos escondidos).
 const curto = publico === 'organizador';
 
 const categorias = ['Educação', 'Saúde', 'Esportes', 'Crianças', 'Animais', 'Ambiental', 'Alimentação', 'Moradia', 'Vestuário', 'Outra'];
@@ -129,45 +129,40 @@ const categorias = ['Educação', 'Saúde', 'Esportes', 'Crianças', 'Animais', 
             <span>Quando é o evento?</span>
             <input name="data_evento" maxlength="60" placeholder="ex.: março de 2027" />
           </label>
-          <label>
-            <span>Quantas pessoas, mais ou menos?</span>
-            <select name="publico_estimado">
-              <option value="">Selecione</option>
-              <option>Até 100</option>
-              <option>De 100 a 500</option>
-              <option>De 500 a 2.000</option>
-              <option>Mais de 2.000</option>
-              <option>Ainda não sei</option>
-            </select>
-          </label>
         </>
       )
     }
   </div>
 
-  <fieldset>
-    <legend>{curto ? 'Como o seu evento vai ajudar?' : 'Tenho interesse em'}</legend>
-    <div class="form__opcoes">
-      {
-        interesses[publico].map((i) => (
-          <label class="form__opcao">
-            <input type="checkbox" name="interesses" value={i.texto} data-interesse-id={i.id} />
-            <span>{i.texto}</span>
-          </label>
-        ))
-      }
-    </div>
-  </fieldset>
+  {
+    curto ? (
+      // Organizador: sem opções nem mensagem na tela. Os botões da página e o simulador
+      // marcam o interesse e mandam a simulação por estes campos escondidos.
+      <div hidden>
+        {interesses[publico].map((i) => <input type="checkbox" name="interesses" value={i.texto} data-interesse-id={i.id} tabindex="-1" />)}
+        <input type="hidden" name="mensagem" value="" />
+      </div>
+    ) : (
+      <>
+        <fieldset>
+          <legend>Tenho interesse em</legend>
+          <div class="form__opcoes">
+            {interesses[publico].map((i) => (
+              <label class="form__opcao">
+                <input type="checkbox" name="interesses" value={i.texto} data-interesse-id={i.id} />
+                <span>{i.texto}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-  <label class="form__largo">
-    <span>{curto ? 'Algo mais? (opcional)' : 'Mensagem'}</span>
-    <textarea
-      name="mensagem"
-      rows={curto ? 2 : 4}
-      maxlength="3000"
-      placeholder={curto ? 'Nome do evento, cidade, ONG que você já tem em mente…' : 'Conte um pouco sobre o que vocês têm em mente'}
-    ></textarea>
-  </label>
+        <label class="form__largo">
+          <span>Mensagem</span>
+          <textarea name="mensagem" rows="4" maxlength="3000" placeholder="Conte um pouco sobre o que vocês têm em mente"></textarea>
+        </label>
+      </>
+    )
+  }
 
   <label class="form__aceite">
     <input type="checkbox" name="aceite" value="sim" required />
@@ -225,7 +220,7 @@ const categorias = ['Educação', 'Saúde', 'Esportes', 'Crianças', 'Animais', 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-form-contato]')) {
     const status = form.querySelector<HTMLElement>('[data-status]')!;
     const ok = form.nextElementSibling as HTMLElement;
-    const mensagem = form.querySelector<HTMLTextAreaElement>('textarea[name=mensagem]')!;
+    const mensagem = form.querySelector<HTMLTextAreaElement | HTMLInputElement>('[name=mensagem]')!;
     form.querySelector<HTMLInputElement>('[data-t]')!.value = String(Date.now());
     form.querySelector<HTMLInputElement>('[data-utm]')!.value = ler(ORIGEM) ?? '';
 

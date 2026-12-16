@@ -1,7 +1,7 @@
 // Prints dos painéis do app DuGood com dados fictícios (nenhum dado real de doador, ONG ou loja).
 //
-// Roda o app de verdade (repositório dugood, `npx vite`) e responde às chamadas do Base44 no
-// navegador com os dados de dados.mjs. Os scanners leem um QR Code fictício por uma câmera
+// Roda o app de verdade (repositório dugood, `npx vite` com VITE_SUPABASE_URL=http://supabase.exemplo)
+// e responde às chamadas do Supabase no navegador com os dados de dados.mjs. Os scanners leem um QR Code fictício por uma câmera
 // simulada. Veja o README desta pasta.
 //
 // Uso: npm run prints               (todos os prints de trabalhos.json)
@@ -20,10 +20,16 @@ const require = createRequire(process.env.PLAYWRIGHT_DIR ?? import.meta.url);
 const { chromium } = require('playwright');
 
 const APP = process.env.APP_URL ?? 'http://127.0.0.1:5173';
+// Repositório do app: de lá vem o esquema que liga cada entidade à tabela do Supabase
+const APP_DIR = process.env.APP_DIR ?? new URL('../../../dugood/', import.meta.url).pathname;
+const esquema = JSON.parse(readFileSync(join(APP_DIR, 'supabase/functions/_shared/esquema.json'), 'utf8'));
+const entidadeDaTabela = Object.fromEntries(Object.entries(esquema.entidades).map(([nome, def]) => [def.tabela, nome]));
+// Sessão fictícia do Supabase (o app lê do localStorage; o banco é respondido pelo script)
+const SUPABASE = 'supabase.exemplo';
 const SAIDA = process.env.SAIDA ?? new URL('../../src/assets/prints/', import.meta.url).pathname;
 const tabelas = {
-  Organization: [D.org],
-  Cause: [...D.causas, D.eventosOrganizador[1], D.rascunhoOrganizador],
+  Organization: [D.org, ...D.ongsVenda],
+  Cause: [...D.causas, D.eventosOrganizador[1], D.rascunhoOrganizador, D.eventoVenda],
   Donation: D.doacoes,
   UserProfile: D.perfis,
   User: [...D.usuarios, ...Object.values(D.pessoas)],
@@ -64,6 +70,22 @@ function ordenar(linhas, sort) {
   const desc = sort.startsWith('-');
   const campo = sort.replace(/^[-+]/, '');
   return [...linhas].sort((a, b) => ((a[campo] ?? '') > (b[campo] ?? '') ? 1 : -1) * (desc ? -1 : 1));
+}
+
+// Filtros do PostgREST que a camada do app usa: eq, in, is.null e gte (campos fora das colunas vêm em extra->>campo)
+function casaPostgrest(linha, params) {
+  for (const [chave, valor] of params) {
+    if (['select', 'order', 'limit', 'offset'].includes(chave)) continue;
+    const campo = chave.replace(/^extra->>?/, '');
+    const atual = linha[campo];
+    const [op, ...resto] = valor.split('.');
+    const alvo = resto.join('.');
+    if (op === 'eq' && String(atual ?? '') !== alvo) return false;
+    if (op === 'in' && !alvo.replace(/^\(|\)$/g, '').split(',').map((v) => v.replace(/^"|"$/g, '')).includes(String(atual ?? ''))) return false;
+    if (op === 'is' && alvo === 'null' && atual != null) return false;
+    if (op === 'gte' && String(atual ?? '') < alvo) return false;
+  }
+  return true;
 }
 
 function funcao(nome, corpo, perfil) {
@@ -154,6 +176,15 @@ function funcao(nome, corpo, perfil) {
       return { claimed: 0 };
     case 'getPublicDonationStats':
       // Ingressos à venda no modal de inscrição: o lote aberto de cada ingresso e o estoque da camiseta
+      if (corpo?.action === 'event_availability' && corpo.cause_id === 'cv') {
+        return {
+          remaining: { vcam: 120 },
+          lots: {
+            v5: [{ id: 'v5a', name: '1º lote', price: 79, left: 0 }, { id: 'v5b', name: '2º lote', price: 99, left: 240 }],
+            v10: [{ id: 'v10a', name: '1º lote', price: 99, left: 0 }, { id: 'v10b', name: '2º lote', price: 119, left: 260 }],
+          },
+        };
+      }
       if (corpo?.action === 'event_availability') {
         return {
           remaining: { cam: 58 },
@@ -204,9 +235,64 @@ for (const job of jobs) {
     localStorage.setItem('app_banner_dismissed', String(Date.now()));
     localStorage.setItem('theme', 'light');
   }, telas);
+  // Quem está logado: uma sessão fictícia do Supabase, que não expira na data parada dos prints
+  const pessoa = D.pessoas[job.perfil];
+  if (pessoa) {
+    await ctx.addInitScript(([chave, sessao]) => localStorage.setItem(chave, JSON.stringify(sessao)), [
+      `sb-${SUPABASE.split('.')[0]}-auth-token`,
+      {
+        access_token: 'demo', refresh_token: 'demo', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800,
+        user: { id: pessoa.id, email: pessoa.email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} },
+      },
+    ]);
+  }
   const faltando = new Set();
   await ctx.route((u) => u.hostname === 'imagens.exemplo', (route) =>
     route.fulfill({ path: new URL(`./imagens${new URL(route.request().url()).pathname}`, import.meta.url).pathname }));
+  // Supabase: tabelas (PostgREST), rpc, funções e login, respondidos com os dados fictícios
+  await ctx.route((u) => u.hostname === SUPABASE, async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const caminho = url.pathname;
+    const json = (dados, status = 200) => route.fulfill({
+      status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(dados ?? null),
+    });
+    if (req.method() === 'OPTIONS') return json({});
+    if (caminho.startsWith('/auth/v1/')) return pessoa ? json({ id: pessoa.id, email: pessoa.email, aud: 'authenticated' }) : json({}, 401);
+    const rpc = caminho.match(/^\/rest\/v1\/rpc\/(\w+)/);
+    if (rpc) {
+      if (rpc[1] === 'compat_me') return json(pessoa ? { ...pessoa, _acesso: {} } : null);
+      if (rpc[1] === 'compat_protegidos') return json([]);
+      faltando.add(`rpc ${rpc[1]}`);
+      return json(null);
+    }
+    const tab = caminho.match(/^\/rest\/v1\/(\w+)/);
+    if (tab) {
+      const nome = entidadeDaTabela[tab[1]];
+      const linhas = tabelas[nome] ?? (faltando.add(`entidade ${nome ?? tab[1]}`), []);
+      if (req.method() !== 'GET') return json([{ id: 'novo', ...(req.postDataJSON?.() ?? {}) }], 201);
+      const params = [...url.searchParams];
+      let out = linhas.filter((l) => casaPostgrest(l, params));
+      const ordem = url.searchParams.get('order')?.split(',')[0];
+      if (ordem && !ordem.startsWith('id.')) {
+        const [campo, sentido] = ordem.replace(/^extra->>?/, '').split('.');
+        out = ordenar(out, `${sentido === 'desc' ? '-' : ''}${campo}`);
+      }
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      const limit = Number(url.searchParams.get('limit') ?? 0);
+      out = out.slice(offset, limit ? offset + limit : undefined);
+      if ((req.headers().accept ?? '').includes('vnd.pgrst.object')) return out.length ? json(out[0]) : json(null, 406);
+      return json(out);
+    }
+    const fn = caminho.match(/^\/functions\/v1\/(\w+)/);
+    if (fn) {
+      const r = funcao(fn[1], req.postDataJSON?.(), job.perfil);
+      if (r === null) faltando.add(`função ${fn[1]} ${req.postData()?.slice(0, 80) ?? ''}`);
+      return json(r ?? {});
+    }
+    faltando.add(`outro ${req.method()} ${caminho}`);
+    return json({});
+  });
   await ctx.route((u) => u.pathname.startsWith('/api/'), async (route) => {
     const req = route.request();
     const url = new URL(req.url());

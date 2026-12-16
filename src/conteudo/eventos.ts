@@ -267,8 +267,8 @@ export const participante: Secao & { itens: Item[]; telas: { print: string; lege
     { titulo: 'Pontos pela doação,', texto: 'trocados por benefícios nas marcas parceiras.' },
   ],
   telas: [
-    { print: 'evento-venda', legenda: 'A página do evento', alt: 'Página de uma corrida solidária no app DuGood, com data, horário, local, prazo das inscrições e o botão Comprar ingresso' },
-    { print: 'inscricao-venda', legenda: 'A compra', alt: 'Compra do ingresso no app DuGood: dados do comprador, kits no segundo lote, camiseta extra, total e os pontos que ele ganha' },
+    { print: 'evento-venda', legenda: 'A página do evento', alt: 'Página de uma corrida solidária no app DuGood, com data, horário, local, prazo das inscrições, o organizador e o botão Comprar ingresso' },
+    { print: 'inscricao-venda', legenda: 'A compra', alt: 'Compra do ingresso no app DuGood em três etapas (ingressos, inscritos e pagamento): escolha do kit de 5 km ou de 10 km, com o lote e o preço de cada um' },
     { print: 'email-ingresso-venda', legenda: 'O ingresso', alt: 'E-mail com o ingresso da corrida solidária, as informações do evento e o QR Code para a entrada' },
   ],
 };

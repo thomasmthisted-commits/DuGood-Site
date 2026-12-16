@@ -1,12 +1,12 @@
 # Prints dos painéis com dados fictícios
 
-Os prints dos painéis (ONG, lojista e organizador) são tirados do **app DuGood de verdade**, rodando no computador, com as chamadas ao Base44 respondidas por dados fictícios (`dados.mjs`): Instituto Exemplo, Café Exemplo, Assessoria Corre Junto e doadores inventados. Assim o site mostra as telas reais sem expor nenhum dado de doador, ONG ou loja.
+Os prints dos painéis (ONG, lojista e organizador) e do celular são tirados do **app DuGood de verdade**, rodando no computador, com as chamadas ao Supabase respondidas por dados fictícios (`dados.mjs`): Instituto Exemplo, Café Exemplo, Assessoria Corre Junto e doadores inventados. Assim o site mostra as telas reais sem expor nenhum dado de doador, ONG ou loja.
 
 Os scanners de QR Code leem um QR fictício por uma câmera simulada do Chromium (`camera.mjs`), então os prints mostram a leitura como no uso real.
 
 ## Como refazer
 
-1. No repositório `dugood` (o app): `npm install` e `VITE_BASE44_APP_ID=demo npx vite --port 5173`.
+1. No repositório `dugood` (o app, ao lado desta pasta; outro lugar vai em `APP_DIR`): `npm install` e `VITE_SUPABASE_URL=http://supabase.exemplo VITE_SUPABASE_ANON_KEY=demo npx vite --port 5173`. O app roda sobre o Supabase, e o script responde ao banco, às funções e ao login com os dados fictícios (a sessão de quem está logado também é fictícia).
 2. Aqui: `npm install` e `npx playwright install chromium` (uma vez).
 3. `npm run prints` (todos) ou `npm run prints -- lojista-` (só os do lojista).
 
