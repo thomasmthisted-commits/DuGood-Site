@@ -12,6 +12,7 @@ import Onda from '../components/Onda.astro';
 import SimuladorEvento from '../components/SimuladorEvento.astro';
 import Contato from '../components/Contato.astro';
 import Lista from '../components/Lista.astro';
+import SeletorCaminho from '../components/SeletorCaminho.astro';
 import { posts } from '../lib/blog';
 import { whatsappLink, retornoOrganizador } from '../config';
 import * as c from '../conteudo/eventos';
@@ -31,36 +32,16 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
 
 <Base pagina={c.pagina}>
   <Heroi {...c.heroi}>
-    {/* Escolhe o caminho antes de a página aparecer: ?perfil=ong ou #ong; sem nada, organizador */}
-    <script is:inline>
-      (() => {
-        const u = new URL(location.href);
-        const p = u.searchParams.get('perfil') || (u.hash === '#ong' ? 'ong' : '');
-        document.documentElement.dataset.caminho = p === 'ong' ? 'ong' : 'organizador';
-      })();
-    </script>
-    <div class="perfil">
-      <p class="perfil__pergunta" id="perfil-pergunta">{c.heroi.pergunta}</p>
-      <div class="perfil__opcoes" role="radiogroup" aria-labelledby="perfil-pergunta">
-        {
-          c.perfis.map((p) => (
-            <button type="button" role="radio" aria-checked="false" class="perfil__opcao" data-escolher={p.id} title={p.texto}>
-              {p.curto}
-            </button>
-          ))
-        }
-      </div>
-      <p class="perfil__links">
-        <a href="#contato">Fale com a DuGood</a>
-        {
-          whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener">
-              <Icone nome="whatsapp" tamanho={18} /> WhatsApp
-            </a>
-          )
-        }
-      </p>
-    </div>
+    <SeletorCaminho pergunta={c.heroi.pergunta} perfis={c.perfis}>
+      <a href="#contato">Fale com a DuGood</a>
+      {
+        whatsapp && (
+          <a href={whatsapp} target="_blank" rel="noopener">
+            <Icone nome="whatsapp" tamanho={18} /> WhatsApp
+          </a>
+        )
+      }
+    </SeletorCaminho>
 
     <Fragment slot="visual">
       <div class="telas" data-caminho="organizador">
@@ -284,108 +265,7 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
   <Contato publico="organizador" {...c.contato} mascote={celular} />
 </Base>
 
-<script>
-  // Troca de caminho: mostra só o conteúdo do perfil escolhido, guarda no endereço (?perfil=ong) e
-  // leva a pessoa ao começo do caminho. No formulário, a opção "Sou uma ONG" acompanha a escolha.
-  const raiz = document.documentElement;
-  const opcoes = [...document.querySelectorAll<HTMLButtonElement>('.perfil__opcao')];
-
-  const aplicar = (perfil: string) => {
-    raiz.dataset.caminho = perfil;
-    for (const o of opcoes) o.setAttribute('aria-checked', String(o.dataset.escolher === perfil));
-    const caixaOng = document.querySelector<HTMLInputElement>('[data-form-contato] [data-interesse-id="ong"]');
-    if (caixaOng) caixaOng.checked = perfil === 'ong';
-  };
-  aplicar(raiz.dataset.caminho === 'ong' ? 'ong' : 'organizador');
-
-  for (const b of opcoes) {
-    b.addEventListener('click', () => {
-      const perfil = b.dataset.escolher!;
-      aplicar(perfil);
-      const u = new URL(location.href);
-      if (perfil === 'ong') u.searchParams.set('perfil', 'ong');
-      else u.searchParams.delete('perfil');
-      history.replaceState(null, '', u);
-    });
-  }
-
-  document.querySelector('.perfil__opcoes')?.addEventListener('keydown', (e) => {
-    const k = (e as KeyboardEvent).key;
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
-    e.preventDefault();
-    const atual = opcoes.findIndex((o) => o.getAttribute('aria-checked') === 'true');
-    const prox = opcoes[(atual + (k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1) + opcoes.length) % opcoes.length];
-    prox.click();
-    prox.focus();
-  });
-</script>
-
-<style is:global>
-  /* Caminhos por perfil: com JS, só o do perfil escolhido aparece; sem JS, aparecem os dois */
-  html[data-caminho='ong'] [data-caminho='organizador'],
-  html[data-caminho='organizador'] [data-caminho='ong'] {
-    display: none !important;
-  }
-  html:not([data-caminho]) .perfil {
-    display: none;
-  }
-</style>
-
 <style>
-  /* Abertura: seletor de perfil em pílulas */
-  .perfil__pergunta {
-    margin: 0 0 10px;
-    font-weight: 600;
-    color: #fff;
-  }
-  .perfil__opcoes {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 5px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.14);
-    border: 1px solid rgb(255 255 255 / 0.3);
-  }
-  .perfil__opcao {
-    font: 600 1rem/1.2 var(--texto);
-    color: #fff;
-    background: transparent;
-    border: 0;
-    border-radius: 999px;
-    padding: 12px 22px;
-    cursor: pointer;
-    transition: background 0.25s var(--curva), color 0.25s;
-  }
-  .perfil__opcao:hover {
-    background: rgb(255 255 255 / 0.12);
-  }
-  .perfil__opcao[aria-checked='true'] {
-    background: #fff;
-    color: var(--verde-escuro);
-    box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
-  }
-  .perfil__opcao:focus-visible {
-    outline: 3px solid var(--verde-claro-2);
-    outline-offset: 2px;
-  }
-  .perfil__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin: 18px 0 0;
-  }
-  .perfil__links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #fff;
-    font-weight: 600;
-  }
-  :global(.heroi .botoes:has(.perfil)) {
-    display: block;
-  }
-
   /* Abertura: dois celulares sobrepostos */
   .telas {
     position: relative;
@@ -420,57 +300,6 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
   .tese__mascote {
     width: 104px;
   }
-  .tese {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  }
-  .tese__item {
-    position: relative;
-    overflow: hidden;
-    padding: 28px;
-    border-radius: var(--raio);
-    background: var(--nevoa);
-    transition: transform 0.25s var(--curva), box-shadow 0.25s;
-  }
-  .tese__item:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--sombra);
-  }
-  .tese__item--destaque {
-    background: var(--verde-claro);
-  }
-  .tese__num {
-    position: absolute;
-    right: 18px;
-    top: 6px;
-    font: 800 4.2rem/1 var(--titulo);
-    color: var(--verde-escuro);
-    opacity: 0.07;
-  }
-  .tese__icone {
-    display: inline-grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    background: var(--branco);
-    color: var(--verde-escuro);
-    margin-bottom: 18px;
-    box-shadow: var(--sombra);
-  }
-  .tese__item h3 {
-    font-size: 1.25rem;
-    margin: 0 0 8px;
-  }
-  .tese__item p {
-    margin: 0;
-    color: var(--tinta-suave);
-  }
-
   /* Faça a conta: o simulador com o Du espiando pela borda */
   .sim-moldura {
     position: relative;
@@ -550,79 +379,6 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     margin: 0;
   }
 
-  /* Como funciona: passos em linha do tempo */
-  .cabeca-mascote {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-  }
-  .cabeca-mascote .cabeca-secao {
-    margin-bottom: 0;
-  }
-  .cabeca-mascote__img {
-    height: auto;
-    flex-shrink: 0;
-  }
-  .cabeca-mascote + * {
-    margin-top: clamp(32px, 5vw, 48px);
-  }
-  .fila {
-    width: 240px;
-    height: auto;
-    flex-shrink: 0;
-  }
-  @media (max-width: 640px) {
-    .cabeca-mascote > :global(.mascote) {
-      display: none;
-    }
-  }
-  .linha {
-    list-style: none;
-    padding: 0;
-    margin: clamp(32px, 5vw, 48px) 0 0;
-    display: grid;
-    gap: 24px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-    counter-reset: passo;
-    position: relative;
-  }
-  @media (min-width: 900px) {
-    .linha::before {
-      content: '';
-      position: absolute;
-      left: 22px;
-      right: 22px;
-      top: 22px;
-      height: 2px;
-      background: repeating-linear-gradient(to right, var(--verde-claro-2) 0 8px, transparent 8px 14px);
-    }
-  }
-  .linha li {
-    position: relative;
-  }
-  .linha__num {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: var(--verde-escuro);
-    color: #fff;
-    font: 700 1.1rem/1 var(--titulo);
-    margin-bottom: 14px;
-    box-shadow: 0 0 0 6px var(--branco);
-  }
-  .linha h3 {
-    font-size: 1.1rem;
-    margin: 0 0 6px;
-  }
-  .linha p {
-    margin: 0;
-    color: var(--tinta-suave);
-    font-size: 0.95rem;
-  }
   .plataforma {
     margin-top: clamp(56px, 8vw, 88px);
   }
@@ -754,31 +510,6 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
     }
   }
 
-  /* Faixa de decisão com o Du comemorando */
-  .decisao {
-    margin-top: clamp(40px, 6vw, 64px);
-    border-radius: var(--raio);
-    padding: clamp(24px, 4vw, 36px) clamp(24px, 4vw, 40px);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 20px 28px;
-  }
-  .decisao__du {
-    width: 110px;
-    height: auto;
-  }
-  .decisao__texto {
-    flex: 1 1 300px;
-  }
-  .decisao h3 {
-    color: #fff;
-    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
-    margin: 0 0 6px;
-  }
-  .decisao p {
-    margin: 0;
-  }
   .historia .mascote {
     width: 120px;
     height: auto;
@@ -787,52 +518,12 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
 
   /* Celular: tudo mais compacto, para a página rolar menos */
   @media (max-width: 640px) {
-    .perfil__opcoes {
-      display: flex;
-      width: 100%;
-    }
-    .perfil__opcao {
-      flex: 1 1 auto;
-      padding: 11px 14px;
-      font-size: 0.92rem;
-      white-space: nowrap;
-    }
     .telas :global(.telas__frente) {
       width: 58%;
       max-width: 210px;
     }
     :global(.heroi .heroi__mascote) {
       width: 96px;
-    }
-
-    .tese {
-      gap: 10px;
-    }
-    .tese__item {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 14px;
-      align-items: start;
-      padding: 18px 16px;
-    }
-    .tese__item:hover {
-      transform: none;
-    }
-    .tese__icone {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      margin: 0;
-    }
-    .tese__num {
-      display: none;
-    }
-    .tese__item h3 {
-      font-size: 1.05rem;
-      margin-bottom: 4px;
-    }
-    .tese__item p {
-      font-size: 0.92rem;
     }
 
     .garantias {
@@ -851,39 +542,6 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
       border-radius: 10px;
     }
 
-    .linha {
-      gap: 0;
-      margin-top: 28px;
-    }
-    .linha li {
-      display: grid;
-      grid-template-columns: 36px 1fr;
-      column-gap: 14px;
-      padding-bottom: 18px;
-    }
-    .linha li:not(:last-child)::before {
-      content: '';
-      position: absolute;
-      left: 17px;
-      top: 40px;
-      bottom: 4px;
-      border-left: 2px dashed var(--verde-claro-2);
-    }
-    .linha__num {
-      grid-row: span 2;
-      width: 36px;
-      height: 36px;
-      font-size: 0.95rem;
-      margin: 0;
-      box-shadow: none;
-    }
-    .linha h3 {
-      font-size: 1rem;
-      margin: 6px 0 2px;
-    }
-    .linha p {
-      font-size: 0.9rem;
-    }
     .plataforma {
       margin-top: 40px;
     }
@@ -928,22 +586,6 @@ const whatsapp = whatsappLink(c.contato.whatsapp);
       line-height: 1.35;
     }
 
-    .decisao {
-      padding: 22px 18px;
-      gap: 14px;
-    }
-    .decisao__du {
-      width: 80px;
-    }
-    .decisao .botoes {
-      width: 100%;
-      display: grid;
-      gap: 8px;
-    }
-    .decisao .botao {
-      justify-content: center;
-      padding-inline: 10px;
-    }
     .historia .mascote {
       width: 84px;
     }

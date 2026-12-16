@@ -9,19 +9,22 @@ interface Props {
   /** Link para ver mais (ex.: a página do tema) */
   mais?: { texto: string; href: string };
   nevoa?: boolean;
+  /** Página com caminhos: a faixa aparece só no caminho escolhido */
+  caminho?: string;
 }
 
-const { titulo, posts, mais, nevoa = false } = Astro.props;
+const { titulo, posts, mais, nevoa = false, caminho } = Astro.props;
+const idTitulo = caminho ? `leia-titulo-${caminho}` : 'leia-titulo';
 ---
 
 {
   posts.length > 0 && (
-    <section class:list={['secao', { 'secao--nevoa': nevoa }]} aria-labelledby="leia-titulo">
+    <section class:list={['secao', { 'secao--nevoa': nevoa }]} aria-labelledby={idTitulo} data-caminho={caminho}>
       <div class="conteiner">
         <div class="cabeca-secao leia__cabeca" data-r>
           <div>
             <span class="rotulo">Para se aprofundar</span>
-            <h2 id="leia-titulo">{titulo}</h2>
+            <h2 id={idTitulo}>{titulo}</h2>
           </div>
           {mais && <a class="botao botao--claro" href={mais.href}>{mais.texto}</a>}
         </div>
