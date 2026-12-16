@@ -9,7 +9,7 @@ const minimoTotal = `${taxaEventos.dugood + taxaEventos.ongMinima}%`;
 /** Os dois caminhos da página: quem organiza o evento */
 export const perfis = [
   { id: 'organizador', botao: 'Sou organizador, empresa ou produtora', curto: 'Organizador ou empresa', texto: 'Empresas, produtoras, assessorias, times e pessoas.' },
-  { id: 'ong', botao: 'Sou uma ONG', curto: 'ONG', texto: 'O evento beneficente da sua instituição.' },
+  { id: 'ong', botao: 'Sou uma ONG', curto: 'ONG', texto: 'O evento beneficente da sua instituição.', interesse: 'ong' },
 ] as const;
 export type Perfil = (typeof perfis)[number]['id'];
 

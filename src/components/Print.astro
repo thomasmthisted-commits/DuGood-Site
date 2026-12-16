@@ -1,5 +1,6 @@
 ---
 // Print do app numa moldura: celular (telas do app) ou janela (painéis no computador).
+// "aparelho": mockup que já vem com o celular desenhado (fundo transparente), sem moldura extra.
 // O arquivo é src/assets/prints/<nome>.(png|jpg|webp). Se ainda não existir, aparece uma
 // moldura pendente enquanto o site for rascunho (src/config.ts) e nada depois do lançamento.
 import { Image } from 'astro:assets';
@@ -9,7 +10,7 @@ import { print } from '../lib/prints';
 interface Props {
   nome: string;
   alt: string;
-  tipo?: 'celular' | 'janela' | 'documento';
+  tipo?: 'celular' | 'janela' | 'documento' | 'aparelho';
   legenda?: string;
   /** O que precisa aparecer no print, para quem for tirar */
   pendente?: string;
@@ -22,8 +23,9 @@ interface Props {
 
 const { nome, alt, tipo = 'celular', legenda, pendente, class: classe, revelar = true, prioridade = false } = Astro.props;
 const imagem = print(nome);
-const larguras = tipo === 'celular' ? [300, 600] : [640, 1100, 1600];
-const tamanhos = tipo === 'celular' ? '300px' : '(min-width: 900px) 560px, 100vw';
+const celular = tipo === 'celular' || tipo === 'aparelho';
+const larguras = celular ? [320, 640] : [640, 1100, 1600];
+const tamanhos = celular ? '320px' : '(min-width: 900px) 560px, 100vw';
 ---
 
 {
@@ -37,7 +39,9 @@ const tamanhos = tipo === 'celular' ? '300px' : '(min-width: 900px) 560px, 100vw
             <span />
           </div>
         )}
-        {imagem ? (
+        {imagem && tipo === 'aparelho' ? (
+          <Image src={imagem} alt={alt} widths={larguras} sizes={tamanhos} loading={prioridade ? 'eager' : 'lazy'} fetchpriority={prioridade ? 'high' : 'auto'} />
+        ) : imagem ? (
           <Image src={imagem} alt={alt} widths={larguras} sizes={tamanhos} loading={prioridade ? 'eager' : 'lazy'} fetchpriority={prioridade ? 'high' : 'auto'} />
         ) : (
           <div class="print__pendente">
@@ -58,6 +62,23 @@ const tamanhos = tipo === 'celular' ? '300px' : '(min-width: 900px) 560px, 100vw
   }
   .print--celular {
     max-width: 300px;
+  }
+  .print--aparelho {
+    max-width: 320px;
+  }
+  .print--aparelho .print__moldura {
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .print--aparelho img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 22px 34px rgb(23 36 28 / 0.22));
+  }
+  .print--aparelho .print__pendente {
+    aspect-ratio: 720 / 1498;
+    border-radius: 40px;
   }
   .print__moldura {
     overflow: hidden;

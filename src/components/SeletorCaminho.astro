@@ -1,0 +1,160 @@
+---
+// Seletor de caminho da abertura (Eventos, Empresas): a pessoa escolhe o perfil e só o conteúdo
+// marcado com data-caminho="<id>" desse perfil aparece. Conteúdo comum fica sem o atributo.
+// O caminho vem do endereço (?perfil=<id> ou #<id>); sem nada, vale o primeiro. Sem JS, aparecem
+// todos os caminhos e o seletor some. Se o perfil tiver `interesse`, a opção do formulário com esse
+// id acompanha a escolha. Slot padrão: links abaixo das opções.
+interface Perfil {
+  id: string;
+  curto: string;
+  texto: string;
+  interesse?: string;
+}
+
+interface Props {
+  pergunta: string;
+  perfis: readonly Perfil[];
+}
+
+const { pergunta, perfis } = Astro.props;
+const ids = perfis.map((p) => p.id);
+const esconder = ids.map((id) => `html[data-caminho='${id}'] [data-caminho]:not([data-caminho='${id}'])`).join(',\n');
+---
+
+<script is:inline define:vars={{ ids }}>
+  (() => {
+    const u = new URL(location.href);
+    const pedido = u.searchParams.get('perfil') || u.hash.slice(1);
+    document.documentElement.dataset.caminho = ids.includes(pedido) ? pedido : ids[0];
+  })();
+</script>
+<style is:inline set:html={`${esconder} { display: none !important; }\nhtml:not([data-caminho]) .perfil { display: none; }`}></style>
+
+<div class="perfil" data-perfis={JSON.stringify(perfis.map((p) => ({ id: p.id, interesse: p.interesse })))}>
+  <p class="perfil__pergunta" id="perfil-pergunta">{pergunta}</p>
+  <div class="perfil__opcoes" role="radiogroup" aria-labelledby="perfil-pergunta">
+    {
+      perfis.map((p) => (
+        <button type="button" role="radio" aria-checked="false" class="perfil__opcao" data-escolher={p.id} title={p.texto}>
+          {p.curto}
+        </button>
+      ))
+    }
+  </div>
+  {
+    Astro.slots.has('default') && (
+      <p class="perfil__links">
+        <slot />
+      </p>
+    )
+  }
+</div>
+
+<script>
+  // Troca de caminho: mostra só o conteúdo do perfil escolhido e guarda no endereço (?perfil=<id>).
+  const raiz = document.documentElement;
+  const caixa = document.querySelector<HTMLElement>('.perfil');
+  if (caixa) {
+    const perfis: { id: string; interesse?: string }[] = JSON.parse(caixa.dataset.perfis!);
+    const opcoes = [...caixa.querySelectorAll<HTMLButtonElement>('.perfil__opcao')];
+
+    const aplicar = (perfil: string) => {
+      raiz.dataset.caminho = perfil;
+      for (const o of opcoes) o.setAttribute('aria-checked', String(o.dataset.escolher === perfil));
+      for (const p of perfis) {
+        if (!p.interesse) continue;
+        for (const c of document.querySelectorAll<HTMLInputElement>(`[data-form-contato] [data-interesse-id="${p.interesse}"]`)) c.checked = p.id === perfil;
+      }
+    };
+    aplicar(raiz.dataset.caminho ?? perfis[0].id);
+
+    for (const b of opcoes) {
+      b.addEventListener('click', () => {
+        const perfil = b.dataset.escolher!;
+        aplicar(perfil);
+        const u = new URL(location.href);
+        if (perfil === perfis[0].id) u.searchParams.delete('perfil');
+        else u.searchParams.set('perfil', perfil);
+        history.replaceState(null, '', u);
+      });
+    }
+
+    caixa.querySelector('.perfil__opcoes')?.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+      e.preventDefault();
+      const atual = opcoes.findIndex((o) => o.getAttribute('aria-checked') === 'true');
+      const prox = opcoes[(atual + (k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1) + opcoes.length) % opcoes.length];
+      prox.click();
+      prox.focus();
+    });
+  }
+</script>
+
+<style>
+  .perfil__pergunta {
+    margin: 0 0 10px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .perfil__opcoes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    border: 1px solid rgb(255 255 255 / 0.3);
+  }
+  .perfil__opcao {
+    font: 600 1rem/1.2 var(--texto);
+    color: #fff;
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 22px;
+    cursor: pointer;
+    transition: background 0.25s var(--curva), color 0.25s;
+  }
+  .perfil__opcao:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .perfil__opcao[aria-checked='true'] {
+    background: #fff;
+    color: var(--verde-escuro);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+  }
+  .perfil__opcao:focus-visible {
+    outline: 3px solid var(--verde-claro-2);
+    outline-offset: 2px;
+  }
+  .perfil__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 18px 0 0;
+  }
+  .perfil__links :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-weight: 600;
+  }
+  :global(.heroi .botoes:has(.perfil)) {
+    display: block;
+  }
+  @media (max-width: 640px) {
+    .perfil__opcoes {
+      display: flex;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .perfil__opcao {
+      flex: 1 1 auto;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      text-wrap: balance;
+    }
+  }
+</style>
