@@ -85,13 +85,8 @@ async function contato(request, env) {
   dados.interesses = interesses.map((i) => String(i).slice(0, 80)).slice(0, 10);
 
   if (!PUBLICOS.has(dados.publico)) return responder(request, 400, { erro: 'Formulário inválido.' });
-  // Organizador: formulário curto. A organização é opcional (vale o nome da pessoa) e o público
-  // esperado vai no começo da mensagem, sem campo novo na entidade SiteLead.
-  if (dados.publico === 'organizador') {
-    dados.organizacao ||= dados.nome;
-    const publicoEstimado = String(bruto.publico_estimado ?? '').trim().slice(0, 40);
-    if (publicoEstimado) dados.mensagem = [`Público esperado: ${publicoEstimado}`, dados.mensagem].filter(Boolean).join('\n\n').slice(0, CAMPOS.mensagem);
-  }
+  // Organizador: formulário curto. A organização é opcional (vale o nome da pessoa).
+  if (dados.publico === 'organizador') dados.organizacao ||= dados.nome;
   if (!dados.nome || !dados.organizacao || !dados.telefone) return responder(request, 400, { erro: 'Preencha os campos obrigatórios.' });
   if (!EMAIL.test(dados.email ?? '')) return responder(request, 400, { erro: 'Confira o e-mail.' });
   if (bruto.aceite !== 'sim') return responder(request, 400, { erro: 'Precisamos da sua autorização para entrar em contato.' });

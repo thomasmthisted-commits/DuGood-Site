@@ -30,6 +30,8 @@
   { "nome": "inscricao-evento", "perfil": "doador", "tela": "celular", "url": "/CauseDetail?id=c3", "passos": [{ "botao": "Doe para inscrever-se", "esperar": 2500 }] },
   { "nome": "email-ingresso", "perfil": "doador", "tela": "celular", "email": true },
   { "nome": "email-ingresso-qr", "perfil": "doador", "tela": "celular", "email": true, "passos": [{ "verSeletor": "h3:text-is('Seu ingresso')", "folga": 150 }] },
+  { "nome": "evento-venda", "perfil": "doador", "tela": "celular", "url": "/CauseDetail?id=cv" },
+  { "nome": "inscricao-venda", "perfil": "doador", "tela": "celular", "url": "/CauseDetail?id=cv", "passos": [{ "esperar": 3000 }, { "botao": "Comprar ingresso", "esperar": 4000 }] },
   { "nome": "inscricao-ingressos", "perfil": "doador", "tela": "celular", "url": "/CauseDetail?id=c3", "passos": [{ "botao": "Doe para inscrever-se", "esperar": 2500 }, { "verSeletor": "[role=dialog] :text('Corrida 5K')", "folga": 40 }] },
   { "nome": "organizador-scanner", "perfil": "organizador", "url": "/EventOrganizerDashboard?view=eventos.escanear", "camera": "ingresso", "passos": [{ "botao": "Iniciar Scanner", "esperar": 5000 }] },
   { "nome": "organizador-sorteios", "perfil": "organizador", "url": "/EventOrganizerDashboard?view=eventos.sorteios" }

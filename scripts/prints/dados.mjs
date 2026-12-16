@@ -173,7 +173,7 @@ export const resgates = nomes.slice(0, 12).map((nome, i) => ({
 
 export const organizador = {
   id: 'o1', organizer_name: 'Assessoria Corre Junto', email: 'contato@correjunto.com.br', phone: '(11) 3444-0000', whatsapp: '(11) 98888-0000',
-  description: 'Assessoria esportiva que organiza corridas e caminhadas beneficentes.', logo_url: `${M}/c824ced18_Esportes.png`, status: 'approved', created_date: dia(250),
+  description: 'Assessoria esportiva que organiza corridas e caminhadas beneficentes.', logo_url: 'https://imagens.exemplo/logo-corre-junto.png', status: 'approved', created_date: dia(250),
 };
 
 // Corrida do Bem 5K personalizada pela assessoria: ingressos com lotes e produto, dados pedidos na inscrição,
@@ -233,6 +233,41 @@ export const eventosOrganizador = [
   rascunhoOrganizador,
 ];
 
+// Evento vendido em nome da assessoria, com uma parte de cada venda para duas ONGs fictícias
+// (prints evento-venda e inscricao-venda: a página do evento e a compra no celular)
+export const eventoVenda = {
+  id: 'cv', title: 'Corrida Solidária Viva', organization_id: 'sem', organization: 'Instituto Semear', category: 'sports', cause_type: 'event',
+  description: 'Corrida de rua de 5 km e 10 km no Parque Villa-Lobos. Parte de cada inscrição vai para o Instituto Semear e para a Casa Acolher.',
+  goal_amount: 0, raised_amount: 0, image_url: 'https://imagens.exemplo/capa-venda.png', status: 'active', visibility: 'public', enable_qr_code: true,
+  event_address: 'Parque Villa-Lobos, Av. Prof. Fonseca Rodrigues, 2001, São Paulo, SP', event_date: '2027-03-21', event_time: '07:00',
+  registration_deadline: '2027-03-14', created_by_organizer: true, ngo_approval_status: 'approved', partner_organizer_id: 'o1',
+  partner_organizer_name: organizador.organizer_name, qr_scanner_type: 'event_organizer', fee_coverage: 'donor', payout_mode: 'organizer',
+  social_split: [
+    { organization_id: 'sem', organization_name: 'Instituto Semear', percent: 4, option_ids: [], receives_extra: true },
+    { organization_id: 'aco', organization_name: 'Casa Acolher', percent: 4, option_ids: [], receives_extra: false },
+  ],
+  ticket_options: [
+    {
+      id: 'v5', name: 'Kit 5 km', kind: 'ticket', price: 99, description: 'Camiseta, número de peito e medalha',
+      lots: [{ id: 'v5a', name: '1º lote', price: 79, quantity: 200 }, { id: 'v5b', name: '2º lote', price: 99, quantity: 300 }],
+    },
+    {
+      id: 'v10', name: 'Kit 10 km', kind: 'ticket', price: 119, description: 'Camiseta, número de peito e medalha',
+      lots: [{ id: 'v10a', name: '1º lote', price: 99, quantity: 200 }, { id: 'v10b', name: '2º lote', price: 119, quantity: 300 }],
+    },
+    { id: 'vcam', name: 'Camiseta extra', kind: 'product', price: 49, stock: 150 },
+  ],
+  registration_fields: [{ id: 'cpf', required: true }, { id: 'birth_date', required: true }],
+  qr_code_instructions: 'Apresente o QR Code do ingresso na retirada do kit e na largada.',
+  created_date: dia(20),
+};
+
+// As duas ONGs fictícias da Corrida Solidária Viva
+export const ongsVenda = [
+  { id: 'sem', name: 'Instituto Semear', category: 'education', status: 'approved', logo_url: 'https://imagens.exemplo/logo-semear.png', created_date: dia(300) },
+  { id: 'aco', name: 'Casa Acolher', category: 'social', status: 'approved', logo_url: 'https://imagens.exemplo/logo-acolher.png', created_date: dia(280) },
+];
+
 // Equipe do evento pelo link de staff (aba Staff)
 export const staff = {
   link: { token: 'demo-staff', disabled: false, expired: false, expires_at: '2026-11-30T23:59:59-03:00' },
@@ -254,7 +289,7 @@ export const pessoas = {
   ong: { id: 'u1', email: org.email, full_name: 'Mariana Lopes', role: 'user', user_type: 'organization', organization_id: 'org1', org_tutorial_seen: true },
   lojista: { id: 'u2', email: loja.email, full_name: 'Rodrigo Alves', role: 'user', user_type: 'merchant', merchant_id: 'm1', merchant_store_name: loja.store_name, merchant_tutorial_seen: true, merchant_consent_accepted: true },
   organizador: { id: 'u3', email: organizador.email, full_name: 'Camila Rocha', role: 'user', user_type: 'event_organizer', organizer_id: 'o1', organizer_tutorial_seen: true, organizer_consent_accepted: true },
-  doador: { id: 'u4', email: 'julia.martins@exemplo.com', full_name: 'Julia Martins', role: 'user', user_type: 'donor' },
+  doador: { id: 'u4', email: 'julia.martins@exemplo.com', full_name: 'Julia Martins', role: 'user', user_type: 'donor', consent_accepted: true, consent_version: '2026-12' },
 };
 
 // Extrato (getOrgStatement): as movimentações como a Stripe mostra, sem taxa da DuGood
