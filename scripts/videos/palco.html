@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Palco dos vídeos tutoriais (1920 × 1080): montar.mjs injeta window.DADOS e chama renderAt(t) para cada quadro.
+     Tudo é função do tempo (sem animação do navegador), para cada quadro sair igual em qualquer máquina. -->
+<style>
+  @font-face { font-family: 'Jakarta'; font-weight: 600; src: url('FONTES/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2'); }
+  @font-face { font-family: 'Jakarta'; font-weight: 800; src: url('FONTES/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 400; src: url('FONTES/inter/files/inter-latin-400-normal.woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 600; src: url('FONTES/inter/files/inter-latin-600-normal.woff2'); }
+  :root { --verde: #57BC2D; --verde-escuro: #0E3B1F; --texto: #10241A; --cinza: #5B6B62; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #F6F8F7; font-family: Inter, sans-serif; color: var(--texto); }
+  #fundo { position: absolute; inset: 0; overflow: hidden; }
+  .bolha { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .camada { position: absolute; inset: 0; will-change: opacity, transform; }
+  /* Janela do navegador com a tela do app */
+  .janela { position: absolute; left: 240px; top: 66px; width: 1440px; border-radius: 18px; background: #fff; overflow: hidden;
+    box-shadow: 0 40px 90px -30px rgba(14,59,31,.35), 0 0 0 1px rgba(14,59,31,.08); transform-origin: 0 0; }
+  .barra { height: 44px; background: #F1F4F2; border-bottom: 1px solid #E3E8E5; display: flex; align-items: center; padding: 0 18px; gap: 8px; }
+  .barra i { width: 12px; height: 12px; border-radius: 50%; background: #D5DCD8; display: block; }
+  .barra .url { margin: 0 auto; transform: translateX(-30px); background: #fff; border: 1px solid #E3E8E5; border-radius: 8px; padding: 5px 60px;
+    font: 500 15px Inter; color: #6B7A72; }
+  .conteudo { position: relative; width: 1440px; height: 900px; }
+  .conteudo img { position: absolute; inset: 0; width: 1440px; height: 900px; }
+  .sombra { position: absolute; inset: 0; pointer-events: none; }
+  .destaque { position: absolute; border-radius: 14px; border: 3px solid #2FA84F;
+    box-shadow: 0 0 0 6px rgba(87,188,45,.22), 0 0 0 9999px rgba(10,30,18,.20); }
+  .cursor { position: absolute; width: 34px; height: 34px; }
+  .clique { position: absolute; border-radius: 50%; border: 3px solid #2FA84F; }
+  /* Selo do passo e legenda (fixos no palco) */
+  .selo { position: absolute; left: 40px; top: 16px; display: flex; align-items: center; gap: 12px; }
+  .selo img { height: 34px; }
+  .selo span { background: #fff; border-radius: 999px; padding: 7px 18px; font: 600 18px Jakarta; color: var(--verde-escuro);
+    box-shadow: 0 6px 20px -8px rgba(14,59,31,.3), 0 0 0 1px rgba(14,59,31,.06); }
+  .legenda { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); width: max-content; max-width: 1320px; text-align: center;
+    background: rgba(11,31,20,.88); color: #fff; font: 600 30px/1.35 Inter; padding: 14px 30px; border-radius: 16px; }
+  /* Abertura e fecho */
+  .cartao { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 200px; }
+  .kicker { display: inline-block; align-self: flex-start; background: #E8F5E1; color: #1E7A34; font: 600 24px Jakarta; padding: 10px 22px; border-radius: 999px; }
+  .titulo { font: 800 112px/1.02 Jakarta; color: var(--verde-escuro); letter-spacing: -2px; margin-top: 30px; }
+  .titulo b { display: inline-block; font-weight: 800; }
+  .sub { font: 400 38px/1.3 Inter; color: var(--cinza); margin-top: 26px; max-width: 980px; }
+  .logo { position: absolute; left: 200px; top: 90px; height: 64px; }
+  .du { position: absolute; right: 190px; bottom: 170px; width: 480px; }
+  .lista { margin-top: 40px; display: flex; flex-direction: column; gap: 22px; }
+  .item { display: flex; align-items: center; gap: 20px; font: 600 40px Jakarta; color: var(--verde-escuro); }
+  .item .ok { width: 52px; height: 52px; border-radius: 50%; background: var(--verde); display: grid; place-items: center; }
+  .proximo { margin-top: 50px; align-self: flex-start; background: #fff; border-radius: 999px; padding: 14px 28px; font: 600 26px Inter; color: var(--cinza);
+    box-shadow: 0 10px 30px -12px rgba(14,59,31,.3), 0 0 0 1px rgba(14,59,31,.06); }
+  .proximo b { color: var(--verde-escuro); }
+</style>
+</head>
+<body>
+<div id="fundo">
+  <div class="bolha" id="b1" style="width:900px;height:900px;background:rgba(87,188,45,.22)"></div>
+  <div class="bolha" id="b2" style="width:800px;height:800px;background:rgba(32,140,80,.14)"></div>
+</div>
+<div id="palco"></div>
+<script>
+const W = 1920, H = 1080, JX = 240, JY = 66, JW = 1440, JH = 900, BARRA = 44;
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const out = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3));
+const back = (x) => { if (x <= 0) return 0; if (x >= 1) return 1; const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const prog = (t, a, d) => (t - a) / d;
+const D = window.DADOS;
+const palco = document.getElementById('palco');
+const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; };
+const CHECK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CURSOR = '<svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 2.5l15 9.2-6.6 1.4 3.7 7.2-2.9 1.5-3.7-7.2L4.6 19z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+// Monta o DOM de cada segmento uma vez; renderAt só mexe em opacidade e posição
+for (const s of D.segmentos) {
+  if (s.tipo === 'abertura') {
+    s.no = el(`<div class="camada"><div class="cartao">
+      <img class="logo" src="${D.img.logo}">
+      <span class="kicker">${D.serie} · Episódio ${D.episodio}</span>
+      <div class="titulo">${D.titulo.split(' ').map((p) => `<b>${p}</b>`).join(' ')}</div>
+      <div class="sub">${D.subtitulo}</div>
+      <img class="du" src="${D.img.duAbertura}"></div></div>`);
+  } else if (s.tipo === 'fecho') {
+    s.no = el(`<div class="camada"><div class="cartao">
+      <img class="logo" src="${D.img.logo}">
+      <div class="titulo" style="font-size:96px">Pronto!</div>
+      <div class="lista">${s.lista.map((x) => `<div class="item"><span class="ok">${CHECK}</span>${x}</div>`).join('')}</div>
+      <div class="proximo">Próximo: <b>${s.proximo}</b></div>
+      <img class="du" src="${D.img.duFecho}"></div></div>`);
+  } else {
+    s.no = el(`<div class="camada">
+      <div class="janela"><div class="barra"><i></i><i></i><i></i><span class="url">dugood.com.br/painel</span></div>
+        <div class="conteudo">${s.tomadas.map((t) => `<img src="${t.img}">`).join('')}
+          <div class="destaque"></div><div class="clique"></div><div class="cursor">${CURSOR}</div></div></div>
+      <div class="selo"><span>${s.etapa}</span></div></div>`);
+  }
+  s.no.style.opacity = 0;
+  palco.appendChild(s.no);
+}
+const legenda = el('<div class="legenda"></div>');
+document.body.appendChild(legenda);
+
+// Câmera: escala e deslocamento para o centro do destaque ficar perto do centro do palco, sem mostrar fora da janela
+function camera(caixa, z) {
+  if (!caixa || z <= 1) return { z: 1, x: JX, y: JY };
+  const cx = JX + caixa.x + caixa.w / 2, cy = JY + BARRA + Math.min(caixa.y + caixa.h / 2, caixa.y + 380);
+  let x = W / 2 - (cx - JX) * z, y = H / 2 - 20 - (cy - JY) * z;
+  const lw = JW * z, lh = (JH + BARRA) * z;
+  x = Math.min(Math.max(x, W - lw - 40), 40);
+  y = Math.min(Math.max(y, H - lh - 30), 30);
+  return { z, x, y };
+}
+
+function legendaEm(t) {
+  for (const s of D.segmentos) for (const f of s.falas) {
+    if (t >= f.inicio && t < f.inicio + f.duracao + 0.25) {
+      const k = (t - f.inicio) / f.duracao;
+      let acc = 0;
+      for (const p of f.partes) { acc += p.peso; if (k * f.total <= acc) return p.texto; }
+      return f.partes[f.partes.length - 1].texto;
+    }
+  }
+  return '';
+}
+
+window.renderAt = function (t) {
+  document.getElementById('b1').style.transform = `translate(${-200 + Math.sin(t / 7) * 120}px, ${-300 + Math.cos(t / 9) * 90}px)`;
+  document.getElementById('b2').style.transform = `translate(${1300 + Math.cos(t / 8) * 120}px, ${450 + Math.sin(t / 6) * 90}px)`;
+  for (const s of D.segmentos) {
+    const fim = s.inicio + s.duracao;
+    const visivel = t >= s.inicio - 0.01 && t < fim + 0.6;
+    if (!visivel) { s.no.style.opacity = 0; continue; }
+    const entrada = out(prog(t, s.inicio, 0.6)), saida = 1 - ease(prog(t, fim, 0.6));
+    s.no.style.opacity = Math.min(entrada, saida);
+    const l = t - s.inicio;
+    if (s.tipo === 'abertura' || s.tipo === 'fecho') {
+      const q = s.no.querySelector('.cartao');
+      [...q.querySelectorAll('.kicker, .titulo b, .sub, .item, .proximo, .logo')].forEach((n, i) => {
+        const k = back(prog(l, 0.15 + i * 0.12, 0.7));
+        n.style.opacity = out(prog(l, 0.15 + i * 0.12, 0.5));
+        n.style.transform = `translateY(${(1 - k) * 40}px)`;
+      });
+      q.querySelectorAll('.ok').forEach((n, i) => { n.style.transform = `scale(${back(prog(l, 0.9 + i * 0.35, 0.5))})`; });
+      const du = q.querySelector('.du');
+      du.style.transform = `translateY(${(1 - back(prog(l, 0.3, 0.9))) * 120 + Math.sin(l * 2) * 8}px) rotate(${Math.sin(l * 1.5) * 2}deg)`;
+      du.style.opacity = out(prog(l, 0.3, 0.5));
+      continue;
+    }
+    // Tomada atual e a anterior (para a câmera continuar de onde estava)
+    let i = s.tomadas.findIndex((x) => l < x.fim);
+    if (i < 0) i = s.tomadas.length - 1;
+    const tm = s.tomadas[i], ant = s.tomadas[i - 1];
+    const lt = l - tm.ini;
+    const de = ant ? camera(ant.destaque, ant.zoom) : { z: 1, x: JX, y: JY };
+    const para = camera(tm.destaque, tm.zoom);
+    const kc = ease(prog(lt, ant ? 0.1 : 0.7, 1.3));
+    let z = lerp(de.z, para.z, kc), x = lerp(de.x, para.x, kc), y = lerp(de.y, para.y, kc);
+    // Na entrada da cena, a janela sobe um pouco
+    y += (1 - out(prog(l, 0, 0.8))) * 40;
+    const jan = s.no.querySelector('.janela');
+    jan.style.transform = `translate(${x - JX}px, ${y - JY}px) scale(${z})`;
+    jan.style.left = JX + 'px'; jan.style.top = JY + 'px';
+    const imgs = jan.querySelectorAll('.conteudo img');
+    imgs.forEach((im, k) => {
+      if (k === i) im.style.opacity = ant && ant.img !== tm.img ? out(prog(lt, 0, 0.4)) : 1;
+      else if (k === i - 1 && tm.img !== ant.img) im.style.opacity = 1;
+      else im.style.opacity = s.tomadas[k].img === tm.img && k < i ? 1 : 0;
+    });
+    // Destaque: aparece depois da câmera chegar
+    const dq = jan.querySelector('.destaque');
+    if (tm.destaque) {
+      const b = tm.destaque, pad = 8, kd = out(prog(lt, ant ? 0.9 : 1.6, 0.5));
+      const h = Math.min(b.h, JH - b.y - 6);
+      dq.style.left = b.x - pad + 'px'; dq.style.top = b.y - pad + 'px'; dq.style.width = b.w + 2 * pad + 'px'; dq.style.height = h + 2 * pad + 'px';
+      dq.style.opacity = kd * Math.min(1, (tm.fim - l) / 0.35);
+      dq.style.transform = `scale(${1.04 - 0.04 * kd})`;
+    } else dq.style.opacity = 0;
+    // Cursor: vai até o botão e clica
+    const cur = jan.querySelector('.cursor'), rip = jan.querySelector('.clique');
+    if (tm.clique) {
+      const alvo = { x: tm.clique.x + tm.clique.w * 0.55, y: tm.clique.y + tm.clique.h * 0.6 };
+      const origem = { x: alvo.x - 260, y: alvo.y + 200 };
+      const t0 = ant ? 1.0 : 1.8, km = ease(prog(lt, t0, 1.0)), tc = t0 + 1.15;
+      cur.style.opacity = out(prog(lt, t0 - 0.3, 0.3));
+      const press = lt > tc && lt < tc + 0.18 ? 0.85 : 1;
+      cur.style.transform = `translate(${lerp(origem.x, alvo.x, km) - 6}px, ${lerp(origem.y, alvo.y, km) - 4}px) scale(${press / z * 1.15})`;
+      cur.style.transformOrigin = '6px 4px';
+      const kr = prog(lt, tc, 0.6);
+      rip.style.opacity = kr > 0 && kr < 1 ? 1 - kr : 0;
+      const r = 10 + 40 * out(kr);
+      rip.style.left = alvo.x - r + 'px'; rip.style.top = alvo.y - r + 'px'; rip.style.width = rip.style.height = 2 * r + 'px';
+    } else { cur.style.opacity = 0; rip.style.opacity = 0; }
+    s.no.querySelector('.selo').style.transform = `translateY(${(1 - back(prog(l, 0.2, 0.6))) * -70}px)`;
+  }
+  const txt = legendaEm(t);
+  legenda.textContent = txt;
+  legenda.style.opacity = txt ? 1 : 0;
+};
+</script>
+</body>
+</html>

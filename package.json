@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
-    "prints": "node scripts/prints/prints.mjs"
+    "prints": "node scripts/prints/prints.mjs",
+    "video:capturar": "node scripts/videos/capturar.mjs",
+    "video:montar": "node scripts/videos/montar.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

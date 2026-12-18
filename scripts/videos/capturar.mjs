@@ -1,0 +1,80 @@
+// Tira as tomadas de um roteiro no app de verdade, com os dados fictícios (cenarios.mjs), e guarda onde fica cada
+// destaque e cada clique. Uso: node scripts/videos/capturar.mjs 01-primeiros-passos
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { prepararContexto } from '../prints/simulacao.mjs';
+import { cenarios } from './cenarios.mjs';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const APP = process.env.APP_URL ?? 'http://127.0.0.1:5173';
+export const TELA = { width: 1440, height: 900 };
+const id = process.argv[2];
+const roteiro = (await import(`./roteiros/${id}.mjs`)).default;
+const SAIDA = new URL(`./saida/${id}/`, import.meta.url).pathname;
+mkdirSync(SAIDA, { recursive: true });
+
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--lang=pt-BR'] });
+
+// Acha o elemento de um destaque (ou de um clique) e devolve a caixa dele na tela, em pixels da tela do app
+async function caixa(p, d) {
+  if (!d) return null;
+  // "area": um retângulo fixo na tela do app, quando não há um elemento só para destacar
+  if (d.area) return d.area;
+  let loc;
+  if (d.botao) loc = p.getByRole('button', { name: d.botao }).first();
+  else if (d.texto) loc = (d.seletor ? p.locator(d.seletor).filter({ hasText: d.texto }) : p.getByText(d.texto, { exact: d.exato ?? false })).first();
+  else loc = p.locator(d.seletor).first();
+  return loc.evaluate((el, { caixa: subirAteCartao, subir = 0 }) => {
+    let alvo = el;
+    // "caixa": sobe até o cartão em volta (o primeiro com cantos arredondados e borda ou fundo)
+    if (subirAteCartao) {
+      let x = el;
+      while (x && x !== document.body) {
+        const s = getComputedStyle(x);
+        if (parseFloat(s.borderTopLeftRadius) >= 8 && (parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)')) break;
+        x = x.parentElement;
+      }
+      alvo = x && x !== document.body ? x : el;
+    }
+    for (let i = 0; i < subir; i++) alvo = alvo.parentElement ?? alvo;
+    const r = alvo.getBoundingClientRect();
+    return { x: r.x, y: r.y, w: r.width, h: r.height };
+  }, d);
+}
+
+const tomadas = [];
+for (const [ci, cena] of roteiro.cenas.entries()) {
+  if (cena.tipo !== 'tela') continue;
+  const ctx = await b.newContext({ viewport: TELA, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  // O Du da página só aparece na primeira visita: nos vídeos ele fica guardado (tela mais limpa)
+  await ctx.addInitScript(() => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) { return String(k).startsWith('dugood:du-dica:') ? '0' : get.call(this, k); };
+  });
+  const faltando = await prepararContexto(ctx, { perfil: 'ong', ...cenarios[cena.cenario]() });
+  const p = await ctx.newPage();
+  await p.goto(`${APP}${cena.url}&access_token=demo`, { waitUntil: 'networkidle' });
+  await p.waitForTimeout(6000);
+  for (const [ti, t] of cena.tomadas.entries()) {
+    if (t.rolar) {
+      await p.getByText(t.rolar.texto, { exact: true }).first().evaluate((el, folga) => {
+        el.scrollIntoView({ block: 'start' });
+        let pai = el.parentElement;
+        while (pai && pai.scrollHeight <= pai.clientHeight) pai = pai.parentElement;
+        (pai ?? document.scrollingElement).scrollBy(0, -folga);
+      }, t.rolar.folga ?? 24);
+      await p.waitForTimeout(800);
+    }
+    const arquivo = `cena${ci}-${ti}.png`;
+    await p.screenshot({ path: SAIDA + arquivo });
+    const destaque = await caixa(p, t.destaque);
+    const clique = t.clique ? (t.clique === true ? destaque : await caixa(p, t.clique)) : null;
+    tomadas.push({ cena: ci, tomada: ti, arquivo, destaque, clique });
+    console.log(arquivo, JSON.stringify(destaque), clique ? 'clique' : '');
+  }
+  if (faltando.size) console.log('  faltando:', [...faltando].join(' | ').slice(0, 300));
+  await ctx.close();
+}
+writeFileSync(SAIDA + 'tomadas.json', JSON.stringify({ tela: TELA, tomadas }, null, 2));
+await b.close();

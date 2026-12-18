@@ -1,0 +1,127 @@
+// Monta o vídeo de um roteiro: falas → narração (narrar.py) → quadros do palco (palco.html) → MP4 com a voz.
+// Antes: capturar.mjs (as tomadas). Uso: node scripts/videos/montar.mjs 01-primeiros-passos [--rapido]
+import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const id = process.argv[2];
+const rapido = process.argv.includes('--rapido'); // prévia: 15 quadros por segundo
+const FPS = rapido ? 15 : 30;
+const aqui = new URL('.', import.meta.url).pathname;
+const pasta = `${aqui}saida/${id}/`;
+const roteiro = (await import(`./roteiros/${id}.mjs`)).default;
+const { tomadas } = JSON.parse(readFileSync(pasta + 'tomadas.json', 'utf8'));
+
+// 1. Falas → narração
+const falas = {};
+roteiro.cenas.forEach((c, ci) => {
+  if (c.fala) falas[`c${ci}`] = c.fala;
+  (c.tomadas ?? []).forEach((t, ti) => { falas[`c${ci}-${ti}`] = t.fala; });
+});
+writeFileSync(pasta + 'falas.json', JSON.stringify(falas, null, 2));
+execFileSync('python3', [`${aqui}narrar.py`, id], { stdio: 'inherit' });
+const voz = JSON.parse(readFileSync(pasta + 'narracao.json', 'utf8'));
+
+// Legenda em pedaços de até ~62 caracteres: uma frase por vez e, se for longa, dividida em partes do mesmo tamanho
+// (de preferência na vírgula), para nunca sobrar uma palavra sozinha
+function partes(texto) {
+  const frases = texto.match(/[^.!?:]+[.!?:]?/g).map((f) => f.trim()).filter(Boolean);
+  const out = [];
+  for (const f of frases) {
+    const n = Math.ceil(f.length / 62);
+    if (n === 1) { out.push(f); continue; }
+    const palavras = f.split(' ');
+    let atual = '';
+    let resto = n;
+    for (const [i, p] of palavras.entries()) {
+      atual = (atual + ' ' + p).trim();
+      const alvo = (f.length - out.join(' ').length) / resto;
+      const falta = palavras.slice(i + 1).join(' ');
+      if (resto > 1 && falta && (atual.length >= alvo || (p.endsWith(',') && atual.length >= alvo * 0.6))) {
+        out.push(atual); atual = ''; resto -= 1;
+      }
+    }
+    if (atual) out.push(atual);
+  }
+  return out.map((texto) => ({ texto, peso: texto.length }));
+}
+
+// 2. Linha do tempo: cada fala começa depois de um respiro; as cenas se cruzam em 0,6 s
+const ANTES = 0.5, DEPOIS = 0.45;
+let t = 0;
+const segmentos = [];
+const file = (p) => `file://${p}`;
+roteiro.cenas.forEach((c, ci) => {
+  const s = { tipo: c.tipo, inicio: t, falas: [], etapa: c.etapa, lista: c.lista, proximo: c.proximo };
+  const fala = (chave, ini) => {
+    const v = voz[chave];
+    const ps = partes(v.texto);
+    s.falas.push({ chave, inicio: ini, duracao: v.duracao, partes: ps, total: ps.reduce((a, p) => a + p.peso, 0) });
+    return v.duracao;
+  };
+  if (c.tipo === 'tela') {
+    let l = 0;
+    s.tomadas = c.tomadas.map((tm, ti) => {
+      const cap = tomadas.find((x) => x.cena === ci && x.tomada === ti);
+      const pre = ti === 0 ? 1.3 : 0.4; // a primeira tomada espera a câmera chegar
+      const dur = pre + fala(`c${ci}-${ti}`, t + l + pre) + DEPOIS + (tm.clique ? 0.4 : 0);
+      const o = { ini: l, fim: l + dur, img: file(pasta + cap.arquivo), destaque: cap.destaque, clique: cap.clique, zoom: tm.zoom ?? 1 };
+      l += dur;
+      return o;
+    });
+    s.duracao = l;
+  } else {
+    const pre = c.tipo === 'abertura' ? 1.2 : 1.0;
+    s.duracao = pre + fala(`c${ci}`, t + pre) + (c.tipo === 'fecho' ? 2.2 : 0.8);
+  }
+  segmentos.push(s);
+  t += s.duracao;
+});
+const total = t + 0.3;
+const fontes = new URL('../../node_modules/@fontsource/', import.meta.url).pathname;
+const app = new URL('../../../dugood/public/', import.meta.url).pathname;
+const DADOS = {
+  serie: roteiro.serie, episodio: roteiro.episodio, titulo: roteiro.titulo, subtitulo: roteiro.subtitulo, segmentos,
+  img: { logo: file(app + 'img/logo-dugood-verde.webp'), duAbertura: file(app + 'mascotes/du-em-pe.webp'), duFecho: file(app + 'mascotes/du-comemorando.webp') },
+};
+const html = readFileSync(aqui + 'palco.html', 'utf8').replaceAll('FONTES/', file(fontes));
+writeFileSync(pasta + 'palco.html', html.replace('<script>', `<script>window.DADOS = ${JSON.stringify(DADOS)};</script>\n<script>`));
+console.log(`duração ${total.toFixed(1)} s, ${Math.ceil(total * FPS)} quadros`);
+
+// 3. Quadros: vários navegadores em paralelo, cada um com um trecho
+const quadros = `${pasta}quadros/`;
+rmSync(quadros, { recursive: true, force: true });
+mkdirSync(quadros);
+const n = Math.ceil(total * FPS), PARTES = 4;
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--allow-file-access-from-files'] });
+await Promise.all(Array.from({ length: PARTES }, async (_, k) => {
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  await p.goto(file(pasta + 'palco.html'));
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(500);
+  for (let f = k; f < n; f += PARTES) {
+    await p.evaluate((x) => window.renderAt(x), f / FPS);
+    await p.screenshot({ path: `${quadros}${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 });
+    if (f % 300 === k) console.log(`quadro ${f}/${n}`);
+  }
+}));
+await b.close();
+
+// 4. Voz: cada fala no seu tempo, numa faixa só
+const entradas = [], filtros = [];
+segmentos.flatMap((s) => s.falas).forEach((f, i) => {
+  entradas.push('-i', pasta + voz[f.chave].arquivo);
+  filtros.push(`[${i}:a]adelay=${Math.round(f.inicio * 1000)}:all=1[a${i}]`);
+});
+const k = entradas.length / 2;
+execFileSync('ffmpeg', ['-y', '-v', 'error', ...entradas, '-filter_complex',
+  `${filtros.join(';')};${Array.from({ length: k }, (_, i) => `[a${i}]`).join('')}amix=inputs=${k}:normalize=0,apad,atrim=0:${total.toFixed(2)},loudnorm=I=-16:TP=-1.5[v]`,
+  '-map', '[v]', '-ar', '48000', pasta + 'voz.wav']);
+
+// 5. Vídeo final
+const final = `${pasta}${id}${rapido ? '-previa' : ''}.mp4`;
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', `${quadros}%05d.jpg`, '-i', pasta + 'voz.wav',
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', final]);
+console.log('pronto:', final);
