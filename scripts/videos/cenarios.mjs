@@ -1,4 +1,5 @@
 // Dados de cada momento da ONG nos vídeos (sobre os dados fictícios dos prints, dados.mjs)
+import { readFileSync } from 'node:fs';
 import * as D from '../prints/dados.mjs';
 import { tabelasPadrao, funcaoPadrao } from '../prints/simulacao.mjs';
 
@@ -167,3 +168,78 @@ const funcaoLeilao = (nome, corpo, perfil, tab) => {
   return { ok: true };
 };
 cenarios.leilao = () => ({ funcao: funcaoLeilao });
+
+// Episódio 10: voluntários do Instituto Exemplo (vagas na página da ONG, uma candidatura esperando e as horas de outubro)
+const vol = (id, name, extra) => ({ id, organization_id: 'org1', name, email: `${name.split(' ')[0].toLowerCase()}@exemplo.com`, phone: '(11) 98888-0000',
+  city: 'São Paulo', state: 'SP', status: 'ativo', source: 'painel', availability: 'fim_de_semana', created_date: '2026-03-10T12:00:00.000Z', ...extra });
+const voluntarios = [
+  vol('v1', 'Juliana Prado', { areas: 'Reforço escolar, Matemática', started_at: '2026-03-14', term_status: 'assinado', term_signed_at: '2026-03-15T10:00:00.000Z' }),
+  vol('v2', 'Thiago Martins', { areas: 'Esporte, Futebol', started_at: '2026-04-02', term_status: 'assinado', term_signed_at: '2026-04-03T10:00:00.000Z', availability: 'semana' }),
+  vol('v3', 'Beatriz Almeida', { areas: 'Eventos, Bazar', started_at: '2026-05-20', term_status: 'enviado', term_sent_at: '2026-10-20T10:00:00.000Z', availability: 'pontual' }),
+  vol('v4', 'Rodrigo Nunes', { areas: 'Reforço escolar, Português', started_at: '2026-06-01', term_status: 'assinado', term_signed_at: '2026-06-02T10:00:00.000Z' }),
+  vol('v5', 'Camila Duarte', { areas: 'Comunicação, Fotografia', started_at: '2026-08-11', availability: 'flexivel' }),
+  vol('v6', 'Lucas Ferreira', { status: 'interessado', source: 'pagina', application_pending: true, interest_opening_id: 'op1', areas: 'Matemática',
+    notes: 'Sou estudante de engenharia e quero ajudar aos sábados.', created_date: '2026-10-26T18:20:00.000Z' }),
+];
+const vagas = [
+  { id: 'op1', organization_id: 'org1', title: 'Reforço escolar de matemática', description: 'Ajudar as crianças com as tarefas de matemática, em grupos pequenos.',
+    cause_id: 'c1', cause_title: 'Reforço escolar para 80 crianças', location: 'Sede do Instituto Exemplo', schedule: 'Sábados, das 9h às 12h', spots: 4, status: 'aberta',
+    volunteer_ids: ['v1', 'v4'], created_date: '2026-09-01T12:00:00.000Z' },
+  { id: 'op2', organization_id: 'org1', title: 'Equipe do bazar de Natal', description: 'Organizar as doações, montar as mesas e atender no dia do bazar.',
+    location: 'Salão da paróquia', schedule: '12 e 13 de dezembro', starts_at: '2026-12-12', ends_at: '2026-12-13', spots: 10, status: 'aberta', volunteer_ids: ['v3'], created_date: '2026-10-10T12:00:00.000Z' },
+  { id: 'op3', organization_id: 'org1', title: 'Treinos da escolinha de futebol', description: 'Apoiar o professor nos treinos das terças e quintas.', cause_id: 'c2',
+    cause_title: 'Escolinha de futebol do bairro', location: 'Quadra do bairro', schedule: 'Terças e quintas, das 17h às 19h', spots: 2, status: 'aberta', volunteer_ids: ['v2'], created_date: '2026-04-01T12:00:00.000Z' },
+];
+const horas = [];
+for (const [v, op, dias, h] of [['v1', 'op1', ['2026-10-03', '2026-10-10', '2026-10-17', '2026-10-24'], 3], ['v4', 'op1', ['2026-10-10', '2026-10-24'], 3],
+  ['v2', 'op3', ['2026-10-06', '2026-10-08', '2026-10-13', '2026-10-15', '2026-10-20', '2026-10-22'], 2], ['v1', 'op1', ['2026-09-12', '2026-09-19', '2026-09-26'], 3]]) {
+  for (const d of dias) horas.push({ id: `h-${v}-${d}`, organization_id: 'org1', volunteer_id: v, opening_id: op, date: d, attendance: 'presente', hours: h, points: h * 10, activity: '' });
+}
+const funcaoVoluntarios = (nome, corpo, perfil, tab) => (nome === 'volunteerSignup'
+  ? { enabled: true, openings: vagas.map(({ volunteer_ids, created_by_email, ...o }) => o) }
+  : funcaoPadrao(nome, corpo, perfil, tab));
+cenarios.voluntarios = () => ({ funcao: funcaoVoluntarios, tabelas: { ...tabelasPadrao, OrgVolunteer: voluntarios, OrgVolunteerOpening: vagas, OrgVolunteerAssignment: horas, OrgVolunteerInteraction: [
+  { id: 'vi1', organization_id: 'org1', volunteer_id: 'v1', channel: 'observacao', summary: 'Ótima com as crianças do 5º ano. Pode puxar um grupo sozinha.', occurred_at: '2026-10-17T13:00:00.000Z' },
+] } });
+
+// Episódio 11: o Calendário de publicação da ONG (as conexões Google e Meta ficam sem conectar, como numa ONG nova)
+const post = (id, title, network, format, scheduled_date, status, extra) => ({ id, organization_id: 'org1', title, network, format, scheduled_date, scheduled_time: '18:00',
+  status, caption: '', media_urls: [], link_url: '', utm_campaign: '', owner_email: D.org.email, created_date: '2026-10-01T12:00:00.000Z', ...extra });
+const posts = [
+  post('sp1', 'Bastidores do reforço escolar', 'instagram', 'reels', '2026-10-06', 'publicado', { published_at: '2026-10-06T21:00:00.000Z' }),
+  post('sp2', 'Resultado do 1º bimestre', 'instagram', 'carrossel', '2026-10-13', 'publicado', { published_at: '2026-10-13T21:00:00.000Z' }),
+  post('sp3', 'Convite para a Corrida do Bem', 'facebook', 'post', '2026-10-20', 'publicado', { published_at: '2026-10-20T21:00:00.000Z', link_url: 'https://dugood.com.br/CauseDetail?id=c3' }),
+  post('sp4', 'Depoimento da mãe de um aluno', 'instagram', 'reels', '2026-10-29', 'pronto', { auto_publish: true,
+    caption: 'A Dona Cida conta como o reforço mudou o ano do filho dela. Ajude mais crianças: link na bio.' }),
+  post('sp5', 'Faltam 15 dias para a Corrida', 'instagram', 'story', '2026-10-31', 'produzindo'),
+  post('sp6', 'Bazar de Natal: o que estamos juntando', 'instagram', 'carrossel', '2026-11-05', 'ideia'),
+  post('sp7', 'Agradecimento aos voluntários', 'linkedin', 'post', '2026-11-10', 'ideia'),
+];
+// As conexões Google e Meta já liberadas para as ONGs (como no app desde dez/2026), mas ainda sem conectar
+const funcaoMarketing = (nome, corpo, perfil, tab) => {
+  if ((nome === 'googleConnect' || nome === 'metaConnect') && corpo?.action === 'status') {
+    return { configurado: true, liberado: true, faltando: [], redirect_uri: 'https://dugood.com.br/' + (nome === 'googleConnect' ? 'GoogleConectado' : 'MetaConectada'), conexoes: [] };
+  }
+  return funcaoPadrao(nome, corpo, perfil, tab);
+};
+// As doações dos últimos 28 dias com a origem pelo link: campanhas (Instagram e cartaz) e um comunicado
+const desde28 = new Date(Date.UTC(2026, 9, 27) - 28 * 86400000).toISOString();
+let n28 = 0;
+const doacoesMarketing = tabelasPadrao.Donation.map((d) => {
+  if (d.created_date < desde28 || d.donation_type === 'recurring') return d;
+  const i = n28++ % 5;
+  if (i === 0 || i === 3) return { ...d, org_campaign_id: 'oc1', org_campaign_name: 'Natal das crianças no Instagram' };
+  if (i === 1) return { ...d, org_broadcast_id: 'b1' };
+  if (i === 2) return { ...d, org_campaign_id: 'oc2', org_campaign_name: 'Cartaz na padaria do bairro' };
+  return d;
+});
+cenarios.marketing = () => ({ tabelas: { ...tabelasPadrao, SocialPost: posts, Donation: doacoesMarketing }, funcao: funcaoMarketing });
+
+// Episódio 13: a tela Conectar IA com duas conexões (Claude e ChatGPT) e um pedido da IA esperando a aprovação. A resposta
+// da lista foi gerada pelo próprio código do conector (manageConnections do repositório dugood, com dados fictícios),
+// para os blocos e as ferramentas ficarem iguais aos do app: dados-ia.json.
+const dadosIa = JSON.parse(readFileSync(new URL('./dados-ia.json', import.meta.url), 'utf8'));
+const funcaoIa = (nome, corpo, perfil, tab) => (nome === 'mcp-connections'
+  ? (corpo?.action === 'list' ? dadosIa : { ok: true })
+  : funcaoPadrao(nome, corpo, perfil, tab));
+cenarios.ia = () => ({ funcao: funcaoIa });

@@ -136,7 +136,8 @@ export function funcaoPadrao(nome, corpo, perfil, tab = tabelasPadrao) {
       const posicao = new Map(donors.map((x, i) => [x.email, i]));
       const tipo = (d) => (d.donation_type === 'recurring' ? 'recurring' : d.is_tax_incentivized ? 'incentivized'
         : D.causas.find((c) => c.id === d.cause_id)?.cause_type === 'event' ? 'event' : d.cause_id ? 'cause' : 'institutional');
-      const entries = tab.Donation.map((d) => ({ d: posicao.get(d.user_email), at: d.created_date, amount: d.amount, cause_id: d.cause_id || null, kind: tipo(d) }));
+      const entries = tab.Donation.map((d) => ({ d: posicao.get(d.user_email), at: d.created_date, amount: d.amount, cause_id: d.cause_id || null, kind: tipo(d),
+        campaign: d.org_campaign_name || null, broadcast: !!d.org_broadcast_id }));
       const causes = D.causas.map((c) => ({ id: c.id, title: c.title, category: c.category, type: c.cause_type }));
       return { donors, contacts, totalDonations: tab.Donation.length, entries, causes };
     }
@@ -258,7 +259,7 @@ export async function prepararContexto(ctx, { perfil, tabelas: tabelasBase = tab
       if ((req.headers().accept ?? '').includes('vnd.pgrst.object')) return out.length ? json(out[0]) : json(null, 406);
       return json(out);
     }
-    const fn = caminho.match(/^\/functions\/v1\/(\w+)/);
+    const fn = caminho.match(/^\/functions\/v1\/([\w-]+)/);
     if (fn) {
       const r = funcao(fn[1], req.postDataJSON?.(), perfil, tabelas);
       if (r === null) faltando.add(`função ${fn[1]} ${req.postData()?.slice(0, 80) ?? ''}`);
@@ -290,7 +291,7 @@ export async function prepararContexto(ctx, { perfil, tabelas: tabelasBase = tab
       }
       return json({ id: id ?? 'novo', ...(req.postDataJSON?.() ?? {}) });
     }
-    const fn = caminho.match(/\/functions\/([A-Za-z]+)/);
+    const fn = caminho.match(/\/functions\/([A-Za-z-]+)/);
     if (fn) {
       const r = funcao(fn[1], req.postDataJSON?.(), perfil, tabelas);
       if (r === null) faltando.add(`função ${fn[1]} ${req.postData()?.slice(0, 80) ?? ''}`);
