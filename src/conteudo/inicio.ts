@@ -1,6 +1,6 @@
 import type { Item, Pagina } from './tipos';
 import { pontos, propositoMarkdown } from './comum';
-import { dugood, fundadores } from '../config';
+import { dugood, fundadores, taxaEventos } from '../config';
 import { cabecalho, juntar, lista, perguntas, secao } from '../lib/markdown';
 import { pagina as empresas } from './empresas';
 import { pagina as ongs } from './ongs';
@@ -55,7 +55,7 @@ export const filme = {
 export const publicos = [
   { pagina: empresas, botao: 'Sou empresa', rotulo: 'Para empresas', titulo: 'Doação incentivada e benefícios', texto: 'Apoiador da plataforma, com benefícios para quem doa, ou doação incentivada com curadoria e segurança. Sem custo para a empresa.' },
   { pagina: ongs, botao: 'Sou uma ONG', rotulo: 'Para ONGs', titulo: 'Doações, eventos e recibos', texto: 'Taxa zero da DuGood e todas as ferramentas num só painel, grátis: captação, doadores, eventos, gestão financeira e relatórios mensais.' },
-  { pagina: eventos, botao: 'Organizo eventos', rotulo: 'Para organizadores', titulo: 'Eventos sociais', texto: 'Ingressos com impacto social: uma parte de cada venda para a causa ou 100% para a ONG, com lotes, portaria e financeiro incluídos nos 4%.' },
+  { pagina: eventos, botao: 'Organizo eventos', rotulo: 'Para organizadores', titulo: 'Eventos sociais', texto: `Ingressos com impacto social: uma parte de cada venda para a causa ou 100% para a ONG, com lotes, portaria e financeiro incluídos nos ${taxaEventos.dugood}%.` },
 ];
 
 export const rede: { titulo: string; rotulo: string; itens: Item[] } = {

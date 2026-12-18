@@ -169,7 +169,7 @@ export const plataforma: Secao & { organizador: Aba[]; ong: Aba[] } = {
   organizador: [
     {
       aba: 'Escolha das ONGs',
-      texto: 'ONGs parceiras já aprovadas pela DuGood, com causa e cidade. Até cinco no mesmo evento, cada uma com o seu percentual, a partir de 4%.',
+      texto: `ONGs parceiras já aprovadas pela DuGood, com causa e cidade. Até cinco no mesmo evento, cada uma com o seu percentual, a partir de ${ongMinima} somadas.`,
       print: 'organizador-instituicoes',
       pendente: 'Escolha da instituição na criação do evento',
     },
