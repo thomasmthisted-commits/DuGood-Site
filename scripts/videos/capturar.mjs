@@ -12,6 +12,7 @@ export const TELA = { width: 1440, height: 900 };
 const id = process.argv[2];
 const roteiro = (await import(`./roteiros/${id}.mjs`)).default;
 const SAIDA = new URL(`./saida/${id}/`, import.meta.url).pathname;
+const perfil = roteiro.perfil ?? 'ong';
 mkdirSync(SAIDA, { recursive: true });
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--lang=pt-BR'] });
@@ -24,7 +25,7 @@ async function caixa(p, d) {
   let loc;
   if (d.botao) loc = p.getByRole('button', { name: d.botao }).first();
   else if (d.texto) loc = (d.seletor ? p.locator(d.seletor).filter({ hasText: d.texto }) : p.getByText(d.texto, { exact: d.exato ?? false })).first();
-  else loc = p.locator(d.seletor).first();
+  else loc = p.locator(d.seletor).nth(d.nth ?? 0);
   return loc.evaluate((el, { caixa: subirAteCartao, subir = 0 }) => {
     let alvo = el;
     // "caixa": sobe até o cartão em volta (o primeiro com cantos arredondados e borda ou fundo)
@@ -46,23 +47,36 @@ async function caixa(p, d) {
 const tomadas = [];
 for (const [ci, cena] of roteiro.cenas.entries()) {
   if (cena.tipo !== 'tela') continue;
-  const ctx = await b.newContext({ viewport: TELA, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  const tela = cena.tela === 'celular' ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: TELA, deviceScaleFactor: 2 };
+  const ctx = await b.newContext({ ...tela, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
   // O Du da página só aparece na primeira visita: nos vídeos ele fica guardado (tela mais limpa)
   await ctx.addInitScript(() => {
     const get = Storage.prototype.getItem;
     Storage.prototype.getItem = function (k) { return String(k).startsWith('dugood:du-dica:') ? '0' : get.call(this, k); };
   });
-  const faltando = await prepararContexto(ctx, { perfil: 'ong', ...cenarios[cena.cenario]() });
+  const faltando = await prepararContexto(ctx, { perfil: cena.perfil ?? perfil, gravar: true, ...cenarios[cena.cenario]() });
   const p = await ctx.newPage();
   await p.goto(`${APP}${cena.url}&access_token=demo`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(6000);
   for (const [ti, t] of cena.tomadas.entries()) {
+    // "antes": cliques antes da tomada (abrir uma aba, um bloco), por texto, botão ou seletor
+    for (const a of t.antes ?? []) {
+      if (a.digitar) await p.locator(a.digitar.seletor).first().fill(a.digitar.texto);
+      else if (a.botao) await p.getByRole('button', { name: a.botao }).first().click();
+      else if (a.texto) await p.getByText(a.texto, { exact: a.exato ?? false }).locator('visible=true').first().click();
+      else await p.locator(a.seletor).nth(a.nth ?? 0).click();
+      await p.waitForTimeout(a.esperar ?? 1500);
+    }
     if (t.rolar) {
       await p.getByText(t.rolar.texto, { exact: true }).first().evaluate((el, folga) => {
         el.scrollIntoView({ block: 'start' });
         let pai = el.parentElement;
         while (pai && pai.scrollHeight <= pai.clientHeight) pai = pai.parentElement;
-        (pai ?? document.scrollingElement).scrollBy(0, -folga);
+        const rolo = pai ?? document.scrollingElement;
+        // Espaço no fim da página, para o que está lá embaixo também subir até o topo
+        if (!rolo.querySelector(':scope > .video-folga')) rolo.insertAdjacentHTML('beforeend', '<div class="video-folga" style="height:700px"></div>');
+        el.scrollIntoView({ block: 'start' });
+        rolo.scrollBy(0, -folga);
       }, t.rolar.folga ?? 24);
       await p.waitForTimeout(800);
     }

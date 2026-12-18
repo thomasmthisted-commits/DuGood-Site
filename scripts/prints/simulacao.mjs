@@ -60,7 +60,7 @@ function casaPostgrest(linha, params) {
   for (const [chave, valor] of params) {
     if (['select', 'order', 'limit', 'offset'].includes(chave)) continue;
     const campo = chave.replace(/^extra->>?/, '');
-    const atual = linha[campo];
+    const atual = linha[campo] ?? linha.extra?.[campo];
     const [op, ...resto] = valor.split('.');
     const alvo = resto.join('.');
     if (op === 'eq' && String(atual ?? '') !== alvo) return false;
@@ -72,7 +72,7 @@ function casaPostgrest(linha, params) {
 }
 
 
-export function funcaoPadrao(nome, corpo, perfil) {
+export function funcaoPadrao(nome, corpo, perfil, tab = tabelasPadrao) {
   switch (nome) {
     case 'createStripeConnectAccount':
       return { connected: true, charges_enabled: true, payouts_enabled: true, details_submitted: true, account_id: 'acct_demo' };
@@ -120,7 +120,7 @@ export function funcaoPadrao(nome, corpo, perfil) {
       return { success: true };
     case 'getOrgDonorInsights': {
       const mapa = {};
-      for (const d of D.doacoes) {
+      for (const d of tab.Donation) {
         const x = (mapa[d.user_email] ??= { email: d.user_email, name: d.donor_name, total_amount: 0, donation_count: 0, last_donation_date: null, is_guest: false });
         x.total_amount += d.amount;
         x.donation_count += 1;
@@ -128,7 +128,7 @@ export function funcaoPadrao(nome, corpo, perfil) {
       }
       const contacts = {};
       const donors = Object.values(mapa).map((x) => {
-        const p = D.perfis.find((p) => p.user_email === x.email) ?? {};
+        const p = tab.UserProfile.find((p) => p.user_email === x.email) ?? {};
         contacts[x.email] = { telefone: p.telefone ?? null, cpf: null };
         return { ...x, estado: p.estado, cidade: p.cidade, data_nascimento: p.data_nascimento, telefone: p.telefone, cpf: null, nivel_educacao: p.nivel_educacao, declared_fields: ['estado', 'cidade', 'data_nascimento', 'telefone'] };
       });
@@ -136,9 +136,9 @@ export function funcaoPadrao(nome, corpo, perfil) {
       const posicao = new Map(donors.map((x, i) => [x.email, i]));
       const tipo = (d) => (d.donation_type === 'recurring' ? 'recurring' : d.is_tax_incentivized ? 'incentivized'
         : D.causas.find((c) => c.id === d.cause_id)?.cause_type === 'event' ? 'event' : d.cause_id ? 'cause' : 'institutional');
-      const entries = D.doacoes.map((d) => ({ d: posicao.get(d.user_email), at: d.created_date, amount: d.amount, cause_id: d.cause_id || null, kind: tipo(d) }));
+      const entries = tab.Donation.map((d) => ({ d: posicao.get(d.user_email), at: d.created_date, amount: d.amount, cause_id: d.cause_id || null, kind: tipo(d) }));
       const causes = D.causas.map((c) => ({ id: c.id, title: c.title, category: c.category, type: c.cause_type }));
-      return { donors, contacts, totalDonations: D.doacoes.length, entries, causes };
+      return { donors, contacts, totalDonations: tab.Donation.length, entries, causes };
     }
     case 'scanBenefitQRCode': {
       const q = D.resgates[0];
@@ -183,7 +183,11 @@ export function funcaoPadrao(nome, corpo, perfil) {
 
 // Prepara o contexto do navegador: data parada, telas já vistas, sessão de quem está logado e as respostas do Supabase.
 // `tabelas` e `funcao` trocam os dados (os vídeos montam uma ONG que está começando, por exemplo). Devolve o que faltou.
-export async function prepararContexto(ctx, { perfil, tabelas = tabelasPadrao, funcao = funcaoPadrao, hoje = D.hoje, imagens = new URL('./imagens', import.meta.url).pathname }) {
+// `gravar`: o que o app cria, altera ou apaga fica guardado enquanto o contexto existe (os vídeos mostram o efeito de
+// um clique, como ligar uma mensagem automática e as tarefas aparecerem); sem ele, a gravação responde e não guarda.
+export async function prepararContexto(ctx, { perfil, tabelas: tabelasBase = tabelasPadrao, funcao = funcaoPadrao, hoje = D.hoje, imagens = new URL('./imagens', import.meta.url).pathname, gravar = false }) {
+  const tabelas = gravar ? Object.fromEntries(Object.entries(tabelasBase).map(([k, v]) => [k, [...v]])) : tabelasBase;
+  let novos = 0;
   await ctx.clock.setFixedTime(new Date(hoje));
   await ctx.addInitScript((telas) => {
     for (const painel of ['org', 'merchant', 'organizer']) localStorage.setItem(`tours:${painel}`, JSON.stringify(telas));
@@ -226,7 +230,20 @@ export async function prepararContexto(ctx, { perfil, tabelas = tabelasPadrao, f
     const tab = caminho.match(/^\/rest\/v1\/(\w+)/);
     if (tab) {
       const nome = entidadeDaTabela[tab[1]];
+      if (gravar && nome && !tabelas[nome]) tabelas[nome] = [];
       const linhas = tabelas[nome] ?? (faltando.add(`entidade ${nome ?? tab[1]}`), []);
+      if (req.method() !== 'GET' && gravar) {
+        const params = [...url.searchParams];
+        if (req.method() === 'POST') {
+          const corpo = req.postDataJSON?.() ?? {};
+          const criados = (Array.isArray(corpo) ? corpo : [corpo]).map((l) => ({ id: `novo${++novos}`, created_date: hoje, ...l }));
+          linhas.push(...criados);
+          return json(criados, 201);
+        }
+        const alvo = linhas.filter((l) => casaPostgrest(l, params));
+        if (req.method() === 'PATCH') { alvo.forEach((l) => Object.assign(l, req.postDataJSON?.() ?? {}, { updated_date: new Date().toISOString() })); return json(alvo); }
+        if (req.method() === 'DELETE') { for (const l of alvo) linhas.splice(linhas.indexOf(l), 1); return json(alvo); }
+      }
       if (req.method() !== 'GET') return json([{ id: 'novo', ...(req.postDataJSON?.() ?? {}) }], 201);
       const params = [...url.searchParams];
       let out = linhas.filter((l) => casaPostgrest(l, params));
@@ -243,7 +260,7 @@ export async function prepararContexto(ctx, { perfil, tabelas = tabelasPadrao, f
     }
     const fn = caminho.match(/^\/functions\/v1\/(\w+)/);
     if (fn) {
-      const r = funcao(fn[1], req.postDataJSON?.(), perfil);
+      const r = funcao(fn[1], req.postDataJSON?.(), perfil, tabelas);
       if (r === null) faltando.add(`função ${fn[1]} ${req.postData()?.slice(0, 80) ?? ''}`);
       return json(r ?? {});
     }
@@ -275,7 +292,7 @@ export async function prepararContexto(ctx, { perfil, tabelas = tabelasPadrao, f
     }
     const fn = caminho.match(/\/functions\/([A-Za-z]+)/);
     if (fn) {
-      const r = funcao(fn[1], req.postDataJSON?.(), perfil);
+      const r = funcao(fn[1], req.postDataJSON?.(), perfil, tabelas);
       if (r === null) faltando.add(`função ${fn[1]} ${req.postData()?.slice(0, 80) ?? ''}`);
       return json(r ?? {});
     }

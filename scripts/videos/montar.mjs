@@ -3,6 +3,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import sharp from 'sharp';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -54,7 +55,7 @@ let t = 0;
 const segmentos = [];
 const file = (p) => `file://${p}`;
 roteiro.cenas.forEach((c, ci) => {
-  const s = { tipo: c.tipo, inicio: t, falas: [], etapa: c.etapa, lista: c.lista, proximo: c.proximo };
+  const s = { tipo: c.tipo, inicio: t, falas: [], etapa: c.etapa, tela: c.tela ?? 'computador', url: c.endereco ?? 'dugood.com.br/painel', lista: c.lista, proximo: c.proximo };
   const fala = (chave, ini) => {
     const v = voz[chave];
     const ps = partes(v.texto);
@@ -82,13 +83,32 @@ roteiro.cenas.forEach((c, ci) => {
 const total = t + 0.3;
 const fontes = new URL('../../node_modules/@fontsource/', import.meta.url).pathname;
 const app = new URL('../../../dugood/public/', import.meta.url).pathname;
+// Logo branco do app sem a margem transparente
+const logoBranco = pasta + 'logo-branco.png';
+await sharp(app + 'img/logo-dugood.webp').trim().png().toFile(logoBranco);
 const DADOS = {
   serie: roteiro.serie, episodio: roteiro.episodio, titulo: roteiro.titulo, subtitulo: roteiro.subtitulo, segmentos,
-  img: { logo: file(app + 'img/logo-dugood-verde.webp'), duAbertura: file(app + 'mascotes/du-em-pe.webp'), duFecho: file(app + 'mascotes/du-comemorando.webp') },
+  img: { logo: file(app + 'img/logo-dugood-verde.webp'), logoBranco: file(logoBranco), ondas: file(new URL('../../src/assets/onda-verde.png', import.meta.url).pathname), duAbertura: file(app + 'mascotes/du-em-pe.webp'), duFecho: file(app + 'mascotes/du-comemorando.webp') },
 };
 const html = readFileSync(aqui + 'palco.html', 'utf8').replaceAll('FONTES/', file(fontes));
 writeFileSync(pasta + 'palco.html', html.replace('<script>', `<script>window.DADOS = ${JSON.stringify(DADOS)};</script>\n<script>`));
 console.log(`duração ${total.toFixed(1)} s, ${Math.ceil(total * FPS)} quadros`);
+
+// --ver=4,60: só os quadros desses segundos (em saida/<id>/ver-<s>.png), para conferir sem montar tudo
+const ver = process.argv.find((a) => a.startsWith('--ver='));
+if (ver) {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--allow-file-access-from-files'] });
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  await p.goto(file(pasta + 'palco.html'));
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(800);
+  for (const s of ver.slice(6).split(',')) {
+    await p.evaluate((x) => window.renderAt(x), Number(s));
+    await p.screenshot({ path: `${pasta}ver-${s}.png` });
+  }
+  await b.close();
+  process.exit(0);
+}
 
 // 3. Quadros: vários navegadores em paralelo, cada um com um trecho
 const quadros = `${pasta}quadros/`;

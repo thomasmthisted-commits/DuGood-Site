@@ -22,3 +22,7 @@ que importa, o cursor clicando, destaque e legenda, e abertura e fecho com a mar
 - Só o que o app faz de verdade (as mesmas regras do site e do Du das telas): ao mudar uma tela, refaça o vídeo dela.
 - Fala curta e direta, uma ideia por tomada, com a boa prática junto do como fazer. Nunca prometa resultado.
 - Taxa: a DuGood não cobra taxa da ONG; só a Stripe cobra a tarifa dela.
+- Pronúncia: a voz lê "Stripe" e "DuGood" errado; `PRONUNCIA` em `narrar.py` troca só no que é falado (a legenda
+  fica com a grafia certa). Palavra nova com pronúncia estranha entra ali (confira ouvindo).
+- Cenários (`cenarios.mjs`): cada momento da ONG sobre os dados fictícios dos prints. As tomadas de uma cena seguem na
+  mesma página: o `antes` de uma tomada continua de onde a anterior parou, e o que a tela grava fica guardado na cena.
