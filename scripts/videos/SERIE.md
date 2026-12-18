@@ -8,9 +8,9 @@ Cada episódio com 1 a 2 minutos, uma tarefa do painel e as boas práticas dela.
 3. **Agradeça e cuide de quem doa**: Doadores, a ficha, Relacionamento › Tarefas e as mensagens automáticas (o envio é
    sempre seu). *(feito)*
 4. **Doação mensal**: como convidar para a mensal, acompanhar as cobranças recusadas e a receita recorrente. *(feito)*
-5. **Eventos com ingressos**: montagem em passos, lotes, mapa do local, inscrição sem cadastro e a portaria com QR code.
-6. **Comunicados**: escrever para toda a base, canais, agendamento e o resultado de cada comunicado.
-7. **Campanhas com link e QR**: divulgar fora da base e medir cliques e doações.
+5. **Eventos com ingressos**: montagem em passos, lotes, mapa do local, inscrição sem cadastro e a portaria com QR code. *(feito)*
+6. **Comunicados**: escrever para toda a base, canais, agendamento e o resultado de cada comunicado. *(feito)*
+7. **Campanhas com link e QR**: divulgar fora da base e medir cliques e doações. *(feito)*
 8. **Doação no site da ONG**: fichas de doação e a página completa no iframe.
 9. **Sorteios e leilão ao vivo**.
 10. **Voluntários**: vagas, candidaturas, horas e pontos, termo e declaração.

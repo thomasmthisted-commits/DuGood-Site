@@ -68,18 +68,24 @@ for (const [ci, cena] of roteiro.cenas.entries()) {
       await p.waitForTimeout(a.esperar ?? 1500);
     }
     if (t.rolar) {
-      await p.getByText(t.rolar.texto, { exact: true }).first().evaluate((el, folga) => {
+      await p.getByText(t.rolar.texto, { exact: t.rolar.exato ?? true }).first().evaluate((el, [folga, espaco]) => {
         el.scrollIntoView({ block: 'start' });
         let pai = el.parentElement;
-        while (pai && pai.scrollHeight <= pai.clientHeight) pai = pai.parentElement;
+        while (pai && (pai.scrollHeight <= pai.clientHeight || !/(auto|scroll)/.test(getComputedStyle(pai).overflowY))) pai = pai.parentElement;
         const rolo = pai ?? document.scrollingElement;
         // Espaço no fim da página, para o que está lá embaixo também subir até o topo
-        if (!rolo.querySelector(':scope > .video-folga')) rolo.insertAdjacentHTML('beforeend', '<div class="video-folga" style="height:700px"></div>');
+        if (espaco && !rolo.querySelector(':scope > .video-folga')) rolo.insertAdjacentHTML('beforeend', '<div class="video-folga" style="height:700px"></div>');
         el.scrollIntoView({ block: 'start' });
         rolo.scrollBy(0, -folga);
-      }, t.rolar.folga ?? 24);
+      }, [t.rolar.folga ?? 24, t.rolar.espaco ?? true]);
       await p.waitForTimeout(800);
     }
+    // Endereço do app local aparece como o do site (links de campanha, fichas…)
+    await p.evaluate(() => {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.includes('127.0.0.1:5173')) n.nodeValue = n.nodeValue.replaceAll('http://127.0.0.1:5173', 'https://dugood.com.br');
+      document.querySelectorAll('input, textarea').forEach((el) => { if (el.value?.includes('127.0.0.1:5173')) el.value = el.value.replaceAll('http://127.0.0.1:5173', 'https://dugood.com.br'); });
+    });
     const arquivo = `cena${ci}-${ti}.png`;
     await p.screenshot({ path: SAIDA + arquivo });
     const destaque = await caixa(p, t.destaque);
