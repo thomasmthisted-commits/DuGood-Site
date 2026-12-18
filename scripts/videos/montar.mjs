@@ -36,12 +36,13 @@ function partes(texto) {
     const palavras = f.split(' ');
     let atual = '';
     let resto = n;
+    let usado = 0; // o que desta frase já foi para a legenda
     for (const [i, p] of palavras.entries()) {
       atual = (atual + ' ' + p).trim();
-      const alvo = (f.length - out.join(' ').length) / resto;
+      const alvo = (f.length - usado) / resto;
       const falta = palavras.slice(i + 1).join(' ');
       if (resto > 1 && falta && (atual.length >= alvo || (p.endsWith(',') && atual.length >= alvo * 0.6))) {
-        out.push(atual); atual = ''; resto -= 1;
+        out.push(atual); usado += atual.length + 1; atual = ''; resto -= 1;
       }
     }
     if (atual) out.push(atual);
