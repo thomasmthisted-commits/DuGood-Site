@@ -67,7 +67,10 @@ for (const [ci, cena] of roteiro.cenas.entries()) {
     const get = Storage.prototype.getItem;
     Storage.prototype.getItem = function (k) { return String(k).startsWith('dugood:du-dica:') ? '0' : get.call(this, k); };
   });
-  const faltando = await prepararContexto(ctx, { perfil: cena.perfil ?? perfil, gravar: true, ...cenarios[cena.cenario]() });
+  const cenario = cenarios[cena.cenario]();
+  const faltando = await prepararContexto(ctx, { perfil: cena.perfil ?? perfil, gravar: true, ...cenario });
+  // Rotas próprias do cenário (ex.: a ONG de exemplo no piloto dos agentes)
+  await cenario.rotas?.(ctx);
   const p = await ctx.newPage();
   await p.goto(`${APP}${cena.url}&access_token=demo`, { waitUntil: 'networkidle' });
   await p.waitForTimeout(6000);

@@ -45,7 +45,8 @@ export default {
     {
       tipo: 'fecho',
       lista: ['Saldo e repasses à vista', 'Cada venda como na Stripe', 'Relatório do mês em PDF', 'Planilha quando precisar'],
-      fala: 'Saldo e repasses à vista, cada venda como na Stripe e o relatório do mês em PDF ou planilha. Esse foi o último episódio: bons eventos, e conte com a gente!',
+      proximo: 'Episódio 7 · Equipe e IA',
+      fala: 'Saldo e repasses à vista, cada venda como na Stripe e o relatório do mês em PDF ou planilha. No próximo episódio: a sua equipe e a IA.',
     },
   ],
 };

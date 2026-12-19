@@ -1,0 +1,168 @@
+{
+ "event_organizer": {
+  "blocks": [
+   {
+    "id": "geral",
+    "label": "Início"
+   },
+   {
+    "id": "eventos",
+    "label": "Eventos"
+   },
+   {
+    "id": "conta",
+    "label": "Conta"
+   },
+   {
+    "id": "financeiro",
+    "label": "Financeiro"
+   }
+  ],
+  "tools": [
+   {
+    "name": "organizador_como_usar",
+    "title": "Como usar o Painel do organizador de eventos",
+    "description": "Guia do Painel do organizador de eventos na DuGood: o que cada tela faz e onde fica, como fazer cada coisa (temas) e ideias para usar mais a plataforma. Sem tema, a visão geral com o índice; com tema, os detalhes de uma tela ou de um tema (o id, o nome, uma palavra, \"ideias\" ou \"tudo\"). Use para explicar o painel e sugerir próximos passos.",
+    "block": "geral",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "organizador_resumo",
+    "title": "Resumo do organizador",
+    "description": "Eventos no ar, inscritos (sem cancelados), check-ins das inscrições manuais e o próximo evento.",
+    "block": "geral",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "organizador_listar_eventos",
+    "title": "Meus eventos",
+    "description": "Eventos criados pelo organizador, com situação, data, modelo de distribuição e instituições.",
+    "block": "eventos",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "organizador_listar_inscritos",
+    "title": "Inscritos de um evento",
+    "description": "Inscritos de um evento do organizador (cada pessoa de cada compra e as inscrições manuais).",
+    "block": "eventos",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "organizador_resultado_eventos",
+    "title": "Resultado dos eventos",
+    "description": "Por evento: valor vendido (sem cancelados), quanto vai para as instituições, a taxa da DuGood e o que fica para o organizador antes das tarifas da Stripe. Período opcional.",
+    "block": "financeiro",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "organizador_vendas_por_mes",
+    "title": "Vendas por mês",
+    "description": "Valor vendido por mês (horário de Brasília) em todos os eventos do organizador, sem cancelados.",
+    "block": "financeiro",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   }
+  ]
+ },
+ "merchant": {
+  "blocks": [
+   {
+    "id": "geral",
+    "label": "Início"
+   },
+   {
+    "id": "beneficios",
+    "label": "Benefícios"
+   },
+   {
+    "id": "doacoes",
+    "label": "Doações"
+   },
+   {
+    "id": "loja",
+    "label": "Conta"
+   }
+  ],
+  "tools": [
+   {
+    "name": "loja_como_usar",
+    "title": "Como usar o Painel do lojista parceiro",
+    "description": "Guia do Painel do lojista parceiro na DuGood: o que cada tela faz e onde fica, como fazer cada coisa (temas) e ideias para usar mais a plataforma. Sem tema, a visão geral com o índice; com tema, os detalhes de uma tela ou de um tema (o id, o nome, uma palavra, \"ideias\" ou \"tudo\"). Use para explicar o painel e sugerir próximos passos.",
+    "block": "geral",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "loja_resumo",
+    "title": "Resumo da loja",
+    "description": "Benefícios ativos e pausados, quantas pessoas desbloquearam e quantas vezes usaram.",
+    "block": "geral",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "loja_listar_beneficios",
+    "title": "Benefícios da loja",
+    "description": "Benefícios da loja com situação, desconto, nível mínimo, validade, desbloqueios e usos.",
+    "block": "beneficios",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "loja_listar_clientes",
+    "title": "Clientes que desbloquearam",
+    "description": "Quem desbloqueou os benefícios da loja (e-mail parcialmente escondido), com a data e os usos.",
+    "block": "beneficios",
+    "writes": false,
+    "levels": [
+     "none",
+     "view"
+    ]
+   },
+   {
+    "name": "loja_pausar_ou_ativar_beneficio",
+    "title": "Pausar ou ativar benefício",
+    "description": "Pausa um benefício da loja (some do app) ou ativa de novo.",
+    "block": "beneficios",
+    "writes": true,
+    "levels": [
+     "none",
+     "confirm",
+     "edit"
+    ]
+   }
+  ]
+ }
+}

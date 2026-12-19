@@ -47,7 +47,8 @@ export default {
     {
       tipo: 'fecho',
       lista: ['QR code lido na hora', 'Usos sob controle', 'Clientes que se importam', 'Sua loja como ponto de apoio'],
-      fala: 'QR code lido na hora, usos sob controle e clientes que se importam com impacto social. Obrigado por fazer parte da DuGood.',
+      proximo: 'Episódio 4 · Equipe e IA',
+      fala: 'QR code lido na hora, usos sob controle e clientes que se importam com impacto social. No próximo episódio: a sua equipe e a IA.',
     },
   ],
 };

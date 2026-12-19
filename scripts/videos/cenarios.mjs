@@ -336,3 +336,190 @@ cenarios.organizador = () => ({ tabelas: tabelasOrganizador, funcao: funcaoOrgan
 // Organizador com o leilão da Corrida do Bem (o mesmo do episódio 9 das ONGs)
 cenarios.organizadorLeilao = () => ({ tabelas: tabelasOrganizador,
   funcao: (nome, corpo, perfil, tab) => (nome === 'auctions' ? funcaoLeilao(nome, corpo, perfil, tab) : funcaoOrganizador(nome, corpo, perfil, tab)) });
+
+// ── Nova leva: incentivos (ONG 14), quadros e agentes (ONG 15), equipe (ONG 16, organizador 7, lojista 4) ──────────
+// Equipe de cada painel (Controle de acessos), as preferências de notificação e o histórico (Auditoria)
+const diaH = (d, h = 10, m = 0) => new Date(Date.parse('2026-10-27T00:00:00-03:00') - d * 86400000 + (h * 60 + m) * 60000).toISOString();
+const membro = (id, user_name, user_email, role, status, permissions, d) => ({ id, user_name, user_email, role, status, permissions, requested_at: diaH(d), decided_at: status === 'pending' ? null : diaH(d - 1), self: false });
+const tudo = (blocos, nivel = 'edit') => Object.fromEntries(blocos.map((b) => [b, nivel]));
+const BLOCOS = {
+  organization: ['geral', 'causas', 'eventos', 'doadores', 'fiscal', 'instituicao', 'financeiro'],
+  event_organizer: ['geral', 'eventos', 'conta', 'financeiro'],
+  merchant: ['geral', 'beneficios', 'doacoes', 'loja'],
+};
+const equipes = {
+  organization: [
+    { ...membro('am1', 'Mariana Lopes', D.pessoas.ong.email, 'admin', 'approved', tudo(BLOCOS.organization), 300), self: true },
+    membro('am2', 'Joana Prado', 'joana.prado@exemplo.com', 'member', 'approved', { ...tudo(BLOCOS.organization), fiscal: 'view', instituicao: 'view', financeiro: 'none' }, 120),
+    membro('am3', 'Rafael Souza', 'rafael.souza@exemplo.com', 'member', 'approved', { ...tudo(BLOCOS.organization, 'none'), geral: 'view', eventos: 'edit' }, 60),
+    membro('am4', 'Lia Campos', 'lia.campos@exemplo.com', 'member', 'pending', tudo(BLOCOS.organization), 1),
+  ],
+  event_organizer: [
+    { ...membro('om1', 'Camila Rocha', D.pessoas.organizador.email, 'admin', 'approved', tudo(BLOCOS.event_organizer), 200), self: true },
+    membro('om2', 'Lucas Prado', 'lucas.prado@exemplo.com', 'member', 'approved', { ...tudo(BLOCOS.event_organizer), conta: 'view', financeiro: 'none' }, 40),
+    membro('om3', 'Bia Nunes', 'bia.nunes@exemplo.com', 'member', 'pending', tudo(BLOCOS.event_organizer), 0),
+  ],
+  merchant: [
+    { ...membro('mm1', 'Rodrigo Alves', D.pessoas.lojista.email, 'admin', 'approved', tudo(BLOCOS.merchant), 200), self: true },
+    membro('mm2', 'Ana Costa', 'ana.costa@exemplo.com', 'member', 'approved', { ...tudo(BLOCOS.merchant), doacoes: 'view', loja: 'none' }, 30),
+    membro('mm3', 'Pedro Lima', 'pedro.lima@exemplo.com', 'member', 'pending', tudo(BLOCOS.merchant), 0),
+  ],
+};
+const NOTIFICACOES = {
+  organization: { donation: 'instant', own_event_registration: 'daily', partner_event_registration: 'weekly' },
+  event_organizer: { registration: 'daily' },
+};
+const log = (id, d, h, m, quem, extra) => ({ id, occurred_at: diaH(d, h, m), actor_name: quem[0], actor_email: quem[1], actor_kind: 'member', source: 'entity', action: 'update', changes: [], ...extra });
+const historicos = {
+  organization: () => {
+    const [ma, jo, ra] = equipes.organization.map((p) => [p.user_name, p.user_email]);
+    return [
+      log('al1', 0, 11, 20, jo, { entity_name: 'CrmTask', action: 'update', entity_label: 'Agradecer a 1ª doação de Renata Oliveira', changes: [{ field: 'status', before: 'open', after: 'done' }] }),
+      log('al2', 0, 10, 5, ma, { entity_name: 'Cause', refs: { cause_type: 'event' }, entity_label: 'Corrida do Bem 5K', changes: [{ field: 'location', before: 'Parque Exemplo', after: 'Parque Exemplo, portão 2' }] }),
+      log('al3', 0, 9, 40, ['Claude', ''], { actor_kind: 'member', entity_name: 'OrgBoardCard', action: 'create', entity_label: 'Empresa Exemplo Ltda.', ai: { client: 'Claude', model: 'Claude Sonnet', allowed_by: D.pessoas.ong.email } }),
+      log('al4', 1, 16, 12, ra, { entity_name: 'OrgVolunteer', action: 'create', entity_label: 'Paulo Matos' }),
+      log('al5', 1, 14, 30, jo, { entity_name: 'OrgCampaign', action: 'create', entity_label: 'Instagram · Natal 2026' }),
+      log('al6', 2, 18, 3, ma, { entity_name: 'Organization', entity_label: D.org.name, changes: [{ field: 'phone', before: '(11) 3000-0000', after: '(11) 3000-1234' }] }),
+      log('al7', 3, 10, 45, ['Equipe DuGood', ''], { actor_kind: 'dugood_admin', entity_name: 'Cause', refs: { cause_type: 'cause' }, entity_label: 'Reforço escolar', changes: [{ field: 'status', before: 'pending', after: 'active' }] }),
+    ];
+  },
+  event_organizer: () => {
+    const [ca, lu] = equipes.event_organizer.map((p) => [p.user_name, p.user_email]);
+    return [
+      log('ol1', 0, 10, 30, lu, { source: 'function', function_name: 'organizerEvents', action: 'update', entity_label: 'Corrida Solidária Viva' }),
+      log('ol2', 1, 15, 0, ca, { source: 'function', function_name: 'runRaffle', action: 'save_plan', entity_label: 'Corrida Solidária Viva' }),
+      log('ol3', 2, 9, 15, ca, { source: 'function', function_name: 'organizerEvents', action: 'update_profile', entity_label: D.organizador.organizer_name }),
+    ];
+  },
+  merchant: () => {
+    const [ro, an] = equipes.merchant.map((p) => [p.user_name, p.user_email]);
+    return [
+      log('ml1', 0, 12, 10, an, { entity_name: 'Benefit', entity_label: D.beneficios[0].description, changes: [{ field: 'discount', before: '10', after: '15' }] }),
+      log('ml2', 2, 17, 40, ro, { entity_name: 'Merchant', entity_label: D.loja.store_name, changes: [{ field: 'phone', before: '(11) 3333-0000', after: '(11) 3333-1000' }] }),
+    ];
+  },
+};
+const tipoDoPerfil = { ong: 'organization', organizador: 'event_organizer', lojista: 'merchant' };
+export const comEquipe = (base) => (nome, corpo, perfil, tab) => {
+  const tipo = tipoDoPerfil[perfil];
+  if (nome === 'accountAccess' && tipo) {
+    const a = corpo?.action;
+    if (a === 'me') return { is_admin: true, permissions: tudo(BLOCOS[tipo]) };
+    if (a === 'team') return { members: equipes[tipo].filter((m) => m.status === 'approved').map((m) => ({ email: m.user_email, name: m.user_name })) };
+    if (a === 'list') return { account: { id: 'conta', name: '' }, invite_param: { organization: 'org_invite', event_organizer: 'organizer_invite', merchant: 'merchant_invite' }[tipo], invite_token: 'convite-exemplo', members: equipes[tipo], blocks: BLOCOS[tipo].map((id) => ({ id })) };
+    if (a === 'get_notifications') return { settings: NOTIFICACOES[tipo] || {}, can_edit: true };
+    return { success: true };
+  }
+  if (nome === 'activityLog' && tipo) return { logs: historicos[tipo](), has_more: false, next_skip: 0 };
+  return base(nome, corpo, perfil, tab);
+};
+cenarios.equipe = () => ({ funcao: comEquipe(funcaoPadrao) });
+cenarios.equipeIa = () => ({ funcao: comEquipe(funcaoIa) });
+cenarios.organizadorEquipe = () => ({ tabelas: tabelasOrganizador, funcao: comEquipe(funcaoOrganizador) });
+
+// ONG 14: os recibos das doações incentivadas com os dados de quem doou (CPF e endereço fictícios) e a data do certificado
+const enderecos = ['Rua das Flores', 'Av. Exemplo', 'Rua do Bosque', 'Rua Projetada'];
+const emailsIncentivo = new Set(D.doacoes.filter((d) => d.is_tax_incentivized).map((d) => d.user_email));
+const perfisIncentivo = tabelasPadrao.UserProfile.map((p) => (emailsIncentivo.has(p.user_email)
+  ? { ...p, cpf: '123.456.789-00', cep: '01000-000', endereco: enderecos[p.nome.length % 4], numero: String(100 + p.nome.length), bairro: 'Centro' } : p));
+const doacoesIncentivo = tabelasPadrao.Donation.map((d) => (d.is_tax_incentivized && d.receipt_status === 'certified'
+  ? { ...d, receipt_certified_date: new Date(Date.parse(d.created_date) + 6 * 86400000).toISOString() } : d));
+cenarios.incentivos = () => ({ tabelas: { ...tabelasPadrao, UserProfile: perfisIncentivo, Donation: doacoesIncentivo }, funcao: comEquipe(funcaoPadrao) });
+
+// ONG 15: dois quadros (empresas parceiras e editais), o calendário da semana e um agente de IA que trabalha numa coluna.
+// Os agentes da ONG estão no piloto (AGENTS_ORG_PILOT): na gravação, a lista do piloto inclui a ONG de exemplo.
+const coluna = (id, label, extra) => ({ id, label, ...extra });
+const quadros = [
+  { id: 'qb1', organization_id: 'org1', name: 'Empresas parceiras', position: 1, created_date: diaH(40),
+    context: 'Empresas da região que podem apoiar o reforço escolar com doação, voluntariado ou patrocínio da Corrida do Bem.',
+    columns: [
+      coluna('k1', 'Mapear', { assignee_email: '', guidance: 'Achar empresas da região com programa social. Anotar o site e por que combina com a gente.' }),
+      coluna('k2', 'Primeiro contato', { assignee_email: 'joana.prado@exemplo.com', guidance: 'Mandar a apresentação e pedir 20 minutos de conversa.' }),
+      coluna('k3', 'Proposta', { assignee_email: D.pessoas.ong.email, guidance: 'Proposta com o valor e as contrapartidas.' }),
+      coluna('k4', 'Fechado', { assignee_email: '', guidance: '' }),
+    ] },
+  { id: 'qb2', organization_id: 'org1', name: 'Editais', position: 2, created_date: diaH(20), context: 'Editais públicos e de fundações.',
+    columns: [coluna('e1', 'Ler o edital'), coluna('e2', 'Escrevendo'), coluna('e3', 'Enviado')] },
+];
+const cartao = (id, board_id, column_id, title, extra) => ({ id, organization_id: 'org1', board_id, column_id, title, created_date: diaH(10), column_set_at: diaH(5), ...extra });
+const cartoesQuadro = [
+  cartao('cd1', 'qb1', 'k1', 'Padaria Exemplo', { notes: 'Já apoia o time de futebol do bairro.', sort_order: 1 }),
+  cartao('cd2', 'qb1', 'k1', 'Empresa Exemplo Ltda.', { notes: 'Programa de voluntariado com os funcionários. Encontrada pelo agente.', sort_order: 2, created_date: diaH(0, 9, 40) }),
+  cartao('cd3', 'qb1', 'k2', 'Mercado Bom Preço', { next_action: 'Mandar a apresentação', next_action_date: '2026-10-28', value: 3000, sort_order: 1 }),
+  cartao('cd4', 'qb1', 'k3', 'Construtora Exemplo', { next_action: 'Reunião da proposta', next_action_date: '2026-10-30', value: 12000, sort_order: 1 }),
+  cartao('cd5', 'qb1', 'k4', 'Café Exemplo', { value: 2400, notes: 'Benefício na DuGood e cesta mensal.', sort_order: 1 }),
+  cartao('cd6', 'qb1', 'k2', D.nomes?.[2] ?? 'Carla Mendes', { donor_key: 'carla.mendes@exemplo.com', donor_name: 'Carla Mendes', donor_email: 'carla.mendes@exemplo.com', next_action: 'Ligar para conversar sobre a empresa dela', next_action_date: '2026-10-27', sort_order: 2 }),
+  cartao('cd7', 'qb2', 'e1', 'Edital Fundação Exemplo 2027', { next_action_date: '2026-11-15', value: 50000, sort_order: 1 }),
+  cartao('cd8', 'qb2', 'e2', 'Prêmio Educação Municipal', { next_action_date: '2026-11-05', value: 20000, sort_order: 1 }),
+];
+const compromisso = (id, title, d, h, type, extra) => ({ id, organization_id: 'org1', title, type, start_date: new Date(Date.UTC(2026, 9, 27 + d)).toISOString().slice(0, 10),
+  time: `${String(h).padStart(2, '0')}:00`, end_time: `${String(h + 1).padStart(2, '0')}:00`, visibility: 'equipe', created_date: diaH(7), ...extra });
+const agenda = [
+  compromisso('ev1', 'Reunião com a Construtora Exemplo', 3, 10, 'reuniao'),
+  compromisso('ev2', 'Reunião de equipe', 1, 9, 'reuniao'),
+  compromisso('ev3', 'Visita à Padaria Exemplo', -6, 15, 'visita'), compromisso('ev5', 'Café com a Padaria Exemplo', 2, 8, 'reuniao'), compromisso('ev6', 'Reunião de equipe', -6, 9, 'reuniao'), compromisso('ev7', 'Reunião de equipe', -13, 9, 'reuniao'), compromisso('ev8', 'Reunião de equipe', -20, 9, 'reuniao'), compromisso('ev9', 'Visita da Construtora Exemplo', -9, 14, 'visita'), compromisso('ev10', 'Prazo: Edital Fundação Exemplo', -15, 18, 'prazo'), compromisso('ev4', 'Prazo: Prêmio Educação Municipal', 9, 18, 'prazo'),
+];
+const agente = { id: 'ag1', organization_id: 'org1', name: 'Pesquisador de parceiros', provider: 'anthropic', model: 'claude', effort: 'medium', web_search: true, status: 'ativo',
+  instructions: 'Você ajuda a equipe do Instituto Exemplo a achar empresas da região para apoiar o reforço escolar. Siga as diretrizes da instituição e do quadro. Nunca envie mensagens: só anote no quadro.',
+  connection_id: 'cxa1', created_by_email: D.pessoas.ong.email, created_date: diaH(15) };
+const funcaoAgente = { id: 'rl1', organization_id: 'org1', agent_id: 'ag1', name: 'Mapear empresas da região', enabled: true, segment: 'qb1', stage: 'k1',
+  task: 'Pesquise duas empresas da região com programa social que combinem com o reforço escolar e crie um cartão para cada uma na coluna Mapear, com o site e o motivo nas anotações.',
+  schedule: 'semanal', schedule_days: [1], schedule_time: '09:00', last_run_at: diaH(0, 9, 30), last_status: 'ok', next_run_at: diaH(-7, 9, 0), created_date: diaH(15) };
+const execucao = { id: 'th1', organization_id: 'org1', agent_id: 'ag1', role_id: 'rl1', kind: 'funcao', trigger: 'agenda', status: 'concluida', title: 'Mapear empresas da região',
+  started_by_email: '', last_run_at: diaH(0, 9, 30), created_date: diaH(0, 9, 30), updated_date: diaH(0, 9, 31), tool_calls: [{ name: 'ong_quadro_cartao_criar' }, { name: 'ong_quadro_cartao_criar' }], input_tokens: 18000, output_tokens: 1200,
+  messages: [
+    { role: 'user', content: [{ type: 'text', text: funcaoAgente.task }] },
+    { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'ong_contexto', input: { quadro_id: 'qb1', coluna_id: 'k1' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+    { role: 'assistant', content: [{ type: 'server_tool_use', id: 's1', name: 'web_search', input: { query: 'empresas com programa de voluntariado em São Paulo' } }] },
+    { role: 'assistant', content: [{ type: 'tool_use', id: 't2', name: 'ong_quadro_cartoes', input: { quadro_id: 'qb1' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't2', content: 'ok' }] },
+    { role: 'assistant', content: [{ type: 'tool_use', id: 't3', name: 'ong_quadro_cartao_criar', input: { quadro_id: 'qb1', coluna_id: 'k1', titulo: 'Empresa Exemplo Ltda.' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't3', content: 'ok' }] },
+    { role: 'assistant', content: [{ type: 'text', text: 'Pronto! Criei o cartão "Empresa Exemplo Ltda." na coluna Mapear, com o site e o motivo: ela tem um programa de voluntariado com os funcionários. A Padaria Exemplo já estava no quadro, então não repeti. Nenhuma mensagem foi enviada: o contato fica com a equipe.' }] },
+  ] };
+const funcaoQuadros = (base) => (nome, corpo, perfil, tab) => {
+  if (nome === 'agentes') {
+    const a = corpo?.action;
+    if (a === 'status') return { chaves: { anthropic: true }, detalhes: { anthropic: { ok: true, final: '…a1b2' } }, chave: true, agenda: true, pedidos: 0 };
+    if (a === 'regras') return { blocks: dadosIa.blocks, tools: dadosIa.tools.map((t) => ({ ...t, levels: t.writes ? ['none', 'confirm', 'edit'] : ['none', 'view'] })), permissions: { ...dadosIa.agent.permissions }, tool_levels: {}, owner: D.pessoas.ong.email, rules_by: D.pessoas.ong.email };
+    if (a === 'modelos') return { modelos: [{ id: 'claude', label: 'Claude' }], chave: true };
+    return { ok: true };
+  }
+  return base(nome, corpo, perfil, tab);
+};
+const tabelasQuadros = { ...tabelasPadrao, OrgBoard: quadros, OrgBoardCard: cartoesQuadro, OrgEvent: agenda, AiAgent: [agente], AiAgentRole: [funcaoAgente], AiAgentThread: [execucao],
+  OrgCrmSettings: [{ id: 'cs1', organization_id: 'org1', cadences_seeded_at: diaH(100),
+    ai_guide: { quem_somos: 'Reforço escolar gratuito para crianças do bairro, desde 2015.', voz: 'Próxima, simples e sem exagero. Sempre agradecer.', nunca: 'Nunca enviar mensagens nem prometer contrapartidas que não temos.' } }] };
+// Na gravação, a ONG de exemplo entra na lista do piloto dos agentes (o módulo do app servido pelo Vite)
+const pilotoAgentes = async (ctx) => {
+  await ctx.route((u) => u.pathname === '/src/lib/agentes.js', async (route) => {
+    const r = await route.fetch();
+    const texto = (await r.text()).replace(/AGENTS_ORG_PILOT = \[/, "AGENTS_ORG_PILOT = ['org1', ");
+    await route.fulfill({ response: r, body: texto });
+  });
+};
+cenarios.quadros = () => ({ tabelas: tabelasQuadros, funcao: comEquipe(funcaoQuadros(funcaoPadrao)), rotas: pilotoAgentes });
+
+// Organizador 7 e lojista 4: a tela Conectar IA do painel, com os blocos e as ferramentas do conector de cada painel
+// (dados-ia-paineis.json, tirado de toolCatalog e MCP_BLOCKS do repositório dugood) e uma conexão com o Claude
+const paineisIa = JSON.parse(readFileSync(new URL('./dados-ia-paineis.json', import.meta.url), 'utf8'));
+const iaDoPainel = (tipo, email) => {
+  const { blocks, tools } = paineisIa[tipo];
+  const ler = Object.fromEntries(blocks.map((b) => [b.id, 'view']));
+  return {
+    ...dadosIa, enabled_kinds: [tipo], blocks, tools, max: Object.fromEntries(blocks.map((b) => [b.id, 'edit'])),
+    agent: { ...dadosIa.agent, permissions: ler, updated_by_email: email, blocks },
+    connections: [{ ...dadosIa.connections[1], permissions: ler, created_by_email: email }],
+    pending: [],
+  };
+};
+const comIaDoPainel = (base) => (nome, corpo, perfil, tab) => {
+  if (nome === 'mcp-connections') {
+    if (corpo?.action !== 'list') return { ok: true };
+    return perfil === 'organizador' ? iaDoPainel('event_organizer', D.pessoas.organizador.email) : iaDoPainel('merchant', D.pessoas.lojista.email);
+  }
+  return base(nome, corpo, perfil, tab);
+};
+cenarios.organizadorEquipe = () => ({ tabelas: tabelasOrganizador, funcao: comEquipe(comIaDoPainel(funcaoOrganizador)) });
+cenarios.lojistaEquipe = () => ({ funcao: comEquipe(comIaDoPainel(funcaoPadrao)) });

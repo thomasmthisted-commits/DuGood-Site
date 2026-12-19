@@ -57,7 +57,8 @@ export default {
     {
       tipo: 'fecho',
       lista: ['Escolha o seu app', 'Comece só lendo', 'Regras por parte do painel', 'Você aprova as mudanças'],
-      fala: 'Escolha o seu app, comece só lendo, ajuste as regras e aprove as mudanças. Com isso, você fecha a série DuGood na prática. Bom trabalho e boas doações!',
+      proximo: 'Episódio 14 · Projetos incentivados',
+      fala: 'Escolha o seu app, comece só lendo, ajuste as regras e aprove as mudanças. No próximo episódio: os projetos incentivados.',
     },
   ],
 };

@@ -17,6 +17,11 @@ Cada episódio com 1 a 2 minutos, uma tarefa do painel e as boas práticas dela.
 11. **Marketing**: conectar Google e Meta, Números e o Calendário de publicação. *(feito)*
 12. **Relatórios e prestação de contas**: extrato, relatórios mensais e a base de doadores em planilha. *(feito)*
 13. **Conectar IA**: o conector da DuGood no Claude, ChatGPT e outros, e as regras do que a IA pode fazer. *(feito)*
+14. **Projetos incentivados**: dados fiscais, o projeto, os quatro passos de cada doação (doação, termo, registro e
+    recibo) e a pasta dos recibos (cenário `incentivos`). Nunca prometer dedução.
+15. **Quadros e agentes**: quadros com colunas (quem faz e a diretriz), cartões, o calendário e um agente de IA com uma
+    função numa coluna (cenário `quadros`, que põe a ONG de exemplo no piloto dos agentes só na gravação).
+16. **Sua equipe no painel**: Controle de acessos, Segurança, Notificações e Auditoria (cenário `equipe`).
 
 # Série "DuGood para organizadores" (roteiros `organizador-*`, cenário `organizador`)
 
@@ -28,6 +33,7 @@ Cada episódio com 1 a 2 minutos, uma tarefa do painel e as boas práticas dela.
 4. **Inscritos e portaria**: a lista, inscrição à mão (cortesia), atualização aos inscritos, staff e o QR code na entrada.
 5. **Sorteios e leilão ao vivo**.
 6. **Financeiro**: Extrato (saldo, repasses, vendas) e os Relatórios mensais.
+7. **Equipe e IA**: Controle de acessos, Auditoria e Conectar IA, só leitura (cenário `organizadorEquipe`).
 
 # Série "DuGood para lojistas" (roteiros `lojista-*`, perfil `lojista`)
 
@@ -35,3 +41,4 @@ Cada episódio com 1 a 2 minutos, uma tarefa do painel e as boas práticas dela.
 2. **Benefícios que atraem**: o formulário (descrição, resgate por QR, cupom ou link, desbloqueio por nível ou
    medalhas), níveis diferentes, pausar e a validade.
 3. **Na loja e os clientes**: validar o benefício com a câmera, Clientes e os QR codes de doação (ponto de apoio).
+4. **Equipe e IA**: Controle de acessos, Auditoria e Conectar IA (cenário `lojistaEquipe`).
