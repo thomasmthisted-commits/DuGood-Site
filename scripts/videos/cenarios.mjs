@@ -243,3 +243,96 @@ const funcaoIa = (nome, corpo, perfil, tab) => (nome === 'mcp-connections'
   ? (corpo?.action === 'list' ? dadosIa : { ok: true })
   : funcaoPadrao(nome, corpo, perfil, tab));
 cenarios.ia = () => ({ funcao: funcaoIa });
+
+// ── Organizador (série "DuGood na prática · Organizadores") ─────────────────────────────────────────────────────────
+// Vendas da Corrida Solidária Viva (cv), vendida em nome da assessoria com 4% para cada uma das duas ONGs: a venda cai
+// na conta Stripe do organizador; a parte das ONGs e a taxa da DuGood (5%, a padrão de todo organizador) ficam retidas.
+const TAXA_DUGOOD = 5;
+const itensCv = [
+  [{ option_id: 'v5', lot_id: 'v5a', name: 'Kit 5 km', kind: 'ticket', quantity: 1, unit_price: 79 }],
+  [{ option_id: 'v10', lot_id: 'v10a', name: 'Kit 10 km', kind: 'ticket', quantity: 1, unit_price: 99 }],
+  [{ option_id: 'v5', lot_id: 'v5a', name: 'Kit 5 km', kind: 'ticket', quantity: 2, unit_price: 79 }, { option_id: 'vcam', name: 'Camiseta extra', kind: 'product', quantity: 1, unit_price: 49 }],
+  [{ option_id: 'v10', lot_id: 'v10a', name: 'Kit 10 km', kind: 'ticket', quantity: 1, unit_price: 99 }, { option_id: 'vcam', name: 'Camiseta extra', kind: 'product', quantity: 1, unit_price: 49 }],
+];
+const r2 = (v) => Math.round(v * 100) / 100;
+const HOJE_MS = Date.parse(D.hoje);
+export const vendasCv = D.usuarios.slice(0, 22).map((u, i) => {
+  const itens = itensCv[i % 4];
+  const valor = itens.reduce((s, it) => s + it.quantity * it.unit_price, 0);
+  const extra = i % 5 === 0 ? 20 : 0;
+  const pix = i % 3 === 0;
+  const tarifa = pix ? r2((valor + extra) * 0.0119) : r2((valor + extra) * 0.0399 + 0.39);
+  const ongs = r2(valor * 0.08 + extra);
+  const taxa = r2(valor * TAXA_DUGOOD / 100);
+  const quando = new Date(HOJE_MS - (i * 2.4 + 0.5) * 86400000).toISOString();
+  return {
+    id: `vv${i}`, cause_id: 'cv', cause_title: 'Corrida Solidária Viva', user_email: u.email, donor_name: u.full_name, amount: r2(valor + extra),
+    event_items: itens, event_extra_amount: extra, social_split: true, social_amount: ongs, platform_fee_amount: taxa, processing_fee_amount: tarifa,
+    payment_method: pix ? 'Pix' : 'Cartão', status: 'completed', created_date: quando, partner_organizer_id: 'o1', organizer_id: 'o1',
+    _tarifa: tarifa, _ongs: ongs, _taxa: taxa,
+  };
+});
+const contribuicoesCv = vendasCv.flatMap((v) => [
+  { id: `sc${v.id}a`, donation_id: v.id, cause_id: 'cv', cause_title: 'Corrida Solidária Viva', organizer_id: 'o1', organization_id: 'sem', organization_name: 'Instituto Semear',
+    transfer_amount: r2((v.amount - v.event_extra_amount) * 0.04 + v.event_extra_amount), transfer_status: Date.parse(v.created_date) < HOJE_MS - 7 * 86400000 ? 'paid' : 'pending', donation_date: v.created_date },
+  { id: `sc${v.id}b`, donation_id: v.id, cause_id: 'cv', cause_title: 'Corrida Solidária Viva', organizer_id: 'o1', organization_id: 'aco', organization_name: 'Casa Acolher',
+    transfer_amount: r2((v.amount - v.event_extra_amount) * 0.04), transfer_status: Date.parse(v.created_date) < HOJE_MS - 7 * 86400000 ? 'paid' : 'pending', donation_date: v.created_date },
+]);
+// Extrato do organizador (getOrgStatement com o organizador): cada venda com a tarifa e o valor retido, e os repasses
+const cartoes = ['visa', 'mastercard', 'elo'];
+const linhasCv = vendasCv.map((v, i) => {
+  const bruto = r2(v.amount + v._tarifa);
+  const liberado = Date.parse(v.created_date) + (v.payment_method === 'Pix' ? 2 : 30) * 86400000;
+  return {
+    id: `txn_${v.id}`, type: 'charge', type_label: 'Venda', created: v.created_date, description: 'Corrida Solidária Viva', cause_id: 'cv', cause_title: 'Corrida Solidária Viva',
+    recurring: false, origin_type: 'event', team_name: null, donor_name: v.donor_name, donor_email: v.user_email,
+    payment_method: v.payment_method === 'Pix' ? 'Pix' : `${cartoes[i % 3]} •••• 4242`, donor_covered_fee: v._tarifa,
+    gross: bruto, stripe_fee: v._tarifa, dugood_fee: r2(v._ongs + v._taxa), net: r2(bruto - v._tarifa - v._ongs - v._taxa),
+    status: liberado <= HOJE_MS ? 'available' : 'pending', available_on: new Date(liberado).toISOString(), receipt_url: null,
+  };
+});
+const repassesCv = [4, 11, 18].map((d) => {
+  const ate = HOJE_MS - d * 86400000;
+  const valor = linhasCv.filter((l) => l.status === 'available' && Date.parse(l.available_on) <= ate && Date.parse(l.available_on) > ate - 7 * 86400000).reduce((s, l) => s + l.net, 0);
+  return { id: `po_cv${d}`, type: 'payout', type_label: 'Repasse para a conta bancária', created: new Date(ate).toISOString(), description: 'Repasse para a conta bancária',
+    gross: -r2(valor), stripe_fee: 0, dugood_fee: 0, net: -r2(valor), status: 'available', available_on: new Date(ate).toISOString() };
+}).filter((r) => r.net < 0);
+const saldoCv = {
+  available: r2(linhasCv.filter((l) => l.status === 'available').reduce((s, l) => s + l.net, 0) + repassesCv.reduce((s, r) => s + r.net, 0)),
+  pending: r2(linhasCv.filter((l) => l.status === 'pending').reduce((s, l) => s + l.net, 0)),
+};
+const relatorioOrganizador = () => ({
+  organizer_name: D.organizador.organizer_name,
+  events: [
+    { id: 'cv', title: 'Corrida Solidária Viva', payout_mode: 'organizer', event_date: '2027-03-21', organization: 'Instituto Semear' },
+    { id: 'c3', title: 'Corrida do Bem 5K', payout_mode: 'organization', event_date: '2026-11-29', organization: D.org.name },
+  ],
+  sales: [
+    ...vendasCv.map((v) => ({ id: v.id, date: v.created_date, cause_id: 'cv', items: v.event_items.map((it) => ({ name: it.name, kind: it.kind, quantity: it.quantity, amount: it.quantity * it.unit_price })),
+      extra: v.event_extra_amount, gross: v.amount, social: v._ongs, platform_fee: v._taxa, organizer: r2(v.amount - v._ongs - v._taxa), cancelled_tickets: 0, manual: false, courtesy: false })),
+    ...D.doacoes.filter((d) => d.cause_id === 'c3').map((d) => ({ id: d.id, date: d.created_date, cause_id: 'c3',
+      items: (d.event_items || []).map((it) => ({ name: it.name, kind: it.kind === 'product' ? 'product' : 'ticket', quantity: it.quantity, amount: it.quantity * it.unit_price })),
+      extra: d.event_extra_amount || 0, gross: d.amount, social: d.amount, platform_fee: 0, organizer: 0, cancelled_tickets: 0, manual: false, courtesy: false })),
+  ],
+});
+const funcaoOrganizador = (nome, corpo, perfil, tab) => {
+  if (nome === 'organizerStripeAccount') {
+    if (corpo?.action === 'get_payouts') {
+      return { payouts_enabled: true, balance: saldoCv, schedule: { interval: 'weekly', weekly_anchor: 'monday' }, bank: { bank_name: 'Banco Exemplo', last4: '4321' },
+        payouts: [{ id: 'po_prox', amount: saldoCv.available, status: 'pending', arrival_date: new Date(HOJE_MS + 5 * 86400000).toISOString() },
+          ...repassesCv.map((r) => ({ id: r.id, amount: -r.net, status: 'paid', arrival_date: r.created }))] };
+    }
+    return { connected: true, charges_enabled: true, payouts_enabled: true, details_submitted: true, business_type: 'company', platform_fee_percent: TAXA_DUGOOD };
+  }
+  if (nome === 'getOrgStatement') {
+    const ini = Date.parse(corpo.from); const fim = Date.parse(corpo.to);
+    return { mode: 'stripe', owner: 'organizer', truncated: false, rows: [...linhasCv, ...repassesCv].filter((r) => Date.parse(r.created) >= ini && Date.parse(r.created) <= fim).sort((a, b) => b.created.localeCompare(a.created)) };
+  }
+  if (nome === 'getOrganizerReport') return relatorioOrganizador();
+  return funcaoPadrao(nome, corpo, perfil, tab);
+};
+const tabelasOrganizador = { ...tabelasPadrao, Donation: [...tabelasPadrao.Donation, ...vendasCv.map(({ _tarifa, _ongs, _taxa, ...v }) => v)], SocialContribution: contribuicoesCv };
+cenarios.organizador = () => ({ tabelas: tabelasOrganizador, funcao: funcaoOrganizador });
+// Organizador com o leilão da Corrida do Bem (o mesmo do episódio 9 das ONGs)
+cenarios.organizadorLeilao = () => ({ tabelas: tabelasOrganizador,
+  funcao: (nome, corpo, perfil, tab) => (nome === 'auctions' ? funcaoLeilao(nome, corpo, perfil, tab) : funcaoOrganizador(nome, corpo, perfil, tab)) });

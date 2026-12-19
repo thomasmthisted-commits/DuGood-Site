@@ -287,8 +287,8 @@ export const ingressos = nomes.slice(0, 14).map((nome, i) => ({
 
 export const pessoas = {
   ong: { id: 'u1', email: org.email, full_name: 'Mariana Lopes', role: 'user', user_type: 'organization', organization_id: 'org1', org_tutorial_seen: true },
-  lojista: { id: 'u2', email: loja.email, full_name: 'Rodrigo Alves', role: 'user', user_type: 'merchant', merchant_id: 'm1', merchant_store_name: loja.store_name, merchant_tutorial_seen: true, merchant_consent_accepted: true },
-  organizador: { id: 'u3', email: organizador.email, full_name: 'Camila Rocha', role: 'user', user_type: 'event_organizer', organizer_id: 'o1', organizer_tutorial_seen: true, organizer_consent_accepted: true },
+  lojista: { id: 'u2', email: loja.email, full_name: 'Rodrigo Alves', role: 'user', user_type: 'merchant', merchant_id: 'm1', merchant_store_name: loja.store_name, merchant_tutorial_seen: true, merchant_consent_accepted: true, consent_accepted: true, consent_version: '2026-12' },
+  organizador: { id: 'u3', email: organizador.email, full_name: 'Camila Rocha', role: 'user', user_type: 'event_organizer', organizer_id: 'o1', organizer_tutorial_seen: true, organizer_consent_accepted: true, consent_accepted: true, consent_version: '2026-12' },
   doador: { id: 'u4', email: 'julia.martins@exemplo.com', full_name: 'Julia Martins', role: 'user', user_type: 'donor', consent_accepted: true, consent_version: '2026-12' },
 };
 

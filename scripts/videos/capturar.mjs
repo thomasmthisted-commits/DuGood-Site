@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { prepararContexto } from '../prints/simulacao.mjs';
 import { cenarios } from './cenarios.mjs';
+import { gerarCameras } from '../prints/camera.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -16,6 +17,18 @@ const perfil = roteiro.perfil ?? 'ong';
 mkdirSync(SAIDA, { recursive: true });
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--lang=pt-BR'] });
+// "camera" na cena: um QR code fictício parado na frente da câmera simulada (beneficio ou ingresso, ../prints/camera.mjs)
+const comCamera = {};
+async function navegador(camera) {
+  if (!camera) return b;
+  if (!comCamera[camera]) {
+    await gerarCameras();
+    const video = new URL(`../prints/camera/${camera}.mjpeg`, import.meta.url).pathname;
+    comCamera[camera] = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined,
+      args: ['--lang=pt-BR', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${video}`] });
+  }
+  return comCamera[camera];
+}
 
 // Acha o elemento de um destaque (ou de um clique) e devolve a caixa dele na tela, em pixels da tela do app
 async function caixa(p, d) {
@@ -48,7 +61,7 @@ const tomadas = [];
 for (const [ci, cena] of roteiro.cenas.entries()) {
   if (cena.tipo !== 'tela') continue;
   const tela = cena.tela === 'celular' ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: TELA, deviceScaleFactor: 2 };
-  const ctx = await b.newContext({ ...tela, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  const ctx = await (await navegador(cena.camera)).newContext({ ...tela, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', permissions: cena.camera ? ['camera'] : [] });
   // O Du da página só aparece na primeira visita: nos vídeos ele fica guardado (tela mais limpa)
   await ctx.addInitScript(() => {
     const get = Storage.prototype.getItem;
@@ -62,6 +75,7 @@ for (const [ci, cena] of roteiro.cenas.entries()) {
     // "antes": cliques antes da tomada (abrir uma aba, um bloco), por texto, botão ou seletor
     for (const a of t.antes ?? []) {
       if (a.digitar) await p.locator(a.digitar.seletor).first().fill(a.digitar.texto);
+      else if (a.escolher) await p.locator(a.escolher.seletor).first().selectOption({ label: a.escolher.opcao });
       else if (a.botao) await p.getByRole('button', { name: a.botao }).first().click();
       else if (a.texto) await p.getByText(a.texto, { exact: a.exato ?? false }).locator('visible=true').first().click();
       else await p.locator(a.seletor).nth(a.nth ?? 0).click();
@@ -97,4 +111,5 @@ for (const [ci, cena] of roteiro.cenas.entries()) {
   await ctx.close();
 }
 writeFileSync(SAIDA + 'tomadas.json', JSON.stringify({ tela: TELA, tomadas }, null, 2));
+for (const x of Object.values(comCamera)) await x.close();
 await b.close();
