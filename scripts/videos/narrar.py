@@ -8,16 +8,23 @@ CA = pathlib.Path('/root/.ccr/ca-bundle.crt')
 if CA.exists():
     com.SSL_CTX = ssl.create_default_context(cafile=str(CA))
 
-VOZ = 'pt-BR-FranciscaNeural'
+# pasta (saida/<id>[-<idioma>]/) e idioma
+IDIOMA = sys.argv[2] if len(sys.argv) > 2 else 'pt'
+VOZ = {'pt': 'pt-BR-FranciscaNeural', 'en': 'en-US-AvaNeural', 'es': 'es-MX-DaliaNeural'}[IDIOMA]
 # Como a voz deve ler as marcas (só na fala; a legenda mantém a grafia certa). Conferido com reconhecimento de fala:
 # "Stripe" sozinho sai "strip" e "DuGood", "dúgo de".
-PRONUNCIA = {'Stripe': 'Stráip', 'DuGood': 'Dugúd'}
+PRONUNCIA = {
+    'pt': {'Stripe': 'Stráip', 'DuGood': 'Dugúd'},
+    'en': {'DuGood': 'Do Good'},
+    'es': {'Stripe': 'Estráip', 'DuGood': 'Du Gud'},
+}[IDIOMA]
 
 def falado(texto):
     for de, para in PRONUNCIA.items():
         texto = texto.replace(de, para)
     return texto
-pasta = pathlib.Path(__file__).parent / 'saida' / sys.argv[1]
+arg = sys.argv[1].rstrip('/')
+pasta = pathlib.Path(__file__).parent / (arg if arg.startswith('saida') else f'saida/{arg}')
 falas = json.loads((pasta / 'falas.json').read_text())
 
 def duracao(arq):

@@ -93,16 +93,16 @@ for (const s of D.segmentos) {
   if (s.tipo === 'abertura') {
     s.no = el(`<div class="camada">${ONDA}<div class="cartao">
       <img class="logo" src="${D.img.logoBranco}">
-      <span class="kicker">${D.serie} · Episódio ${D.episodio}</span>
+      <span class="kicker">${D.serie} · ${D.rotulos.episodio} ${D.episodio}</span>
       <div class="titulo">${D.titulo.split(' ').map((p) => `<b>${p}</b>`).join(' ')}</div>
       <div class="sub">${D.subtitulo}</div>
       <img class="du" src="${D.img.duAbertura}"></div></div>`);
   } else if (s.tipo === 'fecho') {
     s.no = el(`<div class="camada">${ONDA}<div class="cartao">
       <img class="logo" src="${D.img.logoBranco}">
-      <div class="titulo" style="font-size:96px">Pronto!</div>
+      <div class="titulo" style="font-size:96px">${D.rotulos.pronto}</div>
       <div class="lista">${s.lista.map((x) => `<div class="item"><span class="ok">${CHECK}</span>${x}</div>`).join('')}</div>
-      ${s.proximo ? `<div class="proximo">Próximo: <b>${s.proximo}</b></div>` : ''}
+      ${s.proximo ? `<div class="proximo">${D.rotulos.proximo}: <b>${s.proximo}</b></div>` : ''}
       <img class="du" src="${D.img.duFecho}"></div></div>`);
   } else {
     s.geo = GEO[s.tela];

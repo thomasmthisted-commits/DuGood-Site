@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import sharp from 'sharp';
+import { idiomaDosArgs, pastaDe, roteiroNoIdioma, ROTULOS } from './idioma.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -11,8 +12,10 @@ const id = process.argv[2];
 const rapido = process.argv.includes('--rapido'); // prévia: 15 quadros por segundo
 const FPS = rapido ? 15 : 30;
 const aqui = new URL('.', import.meta.url).pathname;
-const pasta = `${aqui}saida/${id}/`;
-const roteiro = (await import(`./roteiros/${id}.mjs`)).default;
+const idioma = idiomaDosArgs();
+const pasta = `${aqui}${pastaDe(id, idioma)}`;
+const roteiro = await roteiroNoIdioma(id, idioma);
+const rotulos = ROTULOS[idioma];
 const { tomadas } = JSON.parse(readFileSync(pasta + 'tomadas.json', 'utf8'));
 
 // 1. Falas → narração
@@ -22,7 +25,7 @@ roteiro.cenas.forEach((c, ci) => {
   (c.tomadas ?? []).forEach((t, ti) => { falas[`c${ci}-${ti}`] = t.fala; });
 });
 writeFileSync(pasta + 'falas.json', JSON.stringify(falas, null, 2));
-execFileSync('python3', [`${aqui}narrar.py`, id], { stdio: 'inherit' });
+execFileSync('python3', [`${aqui}narrar.py`, pastaDe(id, idioma), idioma], { stdio: 'inherit' });
 const voz = JSON.parse(readFileSync(pasta + 'narracao.json', 'utf8'));
 
 // Legenda em pedaços de até ~62 caracteres: uma frase por vez e, se for longa, dividida em partes do mesmo tamanho
@@ -56,7 +59,7 @@ let t = 0;
 const segmentos = [];
 const file = (p) => `file://${p}`;
 roteiro.cenas.forEach((c, ci) => {
-  const s = { tipo: c.tipo, inicio: t, falas: [], etapa: c.etapa, tela: c.tela ?? 'computador', url: c.endereco ?? 'dugood.com.br/painel', lista: c.lista, proximo: c.proximo };
+  const s = { tipo: c.tipo, inicio: t, falas: [], etapa: c.etapa, tela: c.tela ?? 'computador', url: c.endereco ?? rotulos.url, lista: c.lista, proximo: c.proximo };
   const fala = (chave, ini) => {
     const v = voz[chave];
     const ps = partes(v.texto);
@@ -88,7 +91,7 @@ const app = new URL('../../../dugood/public/', import.meta.url).pathname;
 const logoBranco = pasta + 'logo-branco.png';
 await sharp(app + 'img/logo-dugood.webp').trim().png().toFile(logoBranco);
 const DADOS = {
-  serie: roteiro.serie, episodio: roteiro.episodio, titulo: roteiro.titulo, subtitulo: roteiro.subtitulo, segmentos,
+  rotulos, serie: roteiro.serie, episodio: roteiro.episodio, titulo: roteiro.titulo, subtitulo: roteiro.subtitulo, segmentos,
   img: { logo: file(app + 'img/logo-dugood-verde.webp'), logoBranco: file(logoBranco), ondas: file(new URL('../../src/assets/onda-verde.png', import.meta.url).pathname), duAbertura: file(app + 'mascotes/du-em-pe.webp'), duFecho: file(app + 'mascotes/du-comemorando.webp') },
 };
 const html = readFileSync(aqui + 'palco.html', 'utf8').replaceAll('FONTES/', file(fontes));
@@ -143,6 +146,20 @@ execFileSync('ffmpeg', ['-y', '-v', 'error', ...entradas, '-filter_complex',
 
 // 5. Vídeo final
 const final = `${pasta}${id}${rapido ? '-previa' : ''}.mp4`;
+// Capa (a abertura parada, 1280 × 720, como as do app)
+{
+  const b2 = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--allow-file-access-from-files'] });
+  const p2 = await b2.newPage({ viewport: { width: 1920, height: 1080 } });
+  await p2.goto(file(pasta + 'palco.html'));
+  await p2.evaluate(() => document.fonts.ready);
+  await p2.waitForTimeout(800);
+  await p2.evaluate((x) => { window.renderAt(x); document.querySelector('.legenda').style.display = 'none'; }, segmentos[0].falas[0].inicio + 1.5);
+  await sharp(await p2.screenshot()).resize(1280, 720).webp({ quality: 82 }).toFile(`${pasta}${id}.webp`);
+  await b2.close();
+}
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', `${quadros}%05d.jpg`, '-i', pasta + 'voz.wav',
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', final]);
-console.log('pronto:', final);
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', final, '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p',
+  '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', `${pasta}${id}-web.mp4`]);
+writeFileSync(`${pasta}duracao.txt`, String(Math.round(total)));
+console.log('pronto:', final, `(web: ${id}-web.mp4, ${Math.round(total)} s)`);

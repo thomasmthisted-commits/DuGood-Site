@@ -186,17 +186,17 @@ export function funcaoPadrao(nome, corpo, perfil, tab = tabelasPadrao) {
 // `tabelas` e `funcao` trocam os dados (os vídeos montam uma ONG que está começando, por exemplo). Devolve o que faltou.
 // `gravar`: o que o app cria, altera ou apaga fica guardado enquanto o contexto existe (os vídeos mostram o efeito de
 // um clique, como ligar uma mensagem automática e as tarefas aparecerem); sem ele, a gravação responde e não guarda.
-export async function prepararContexto(ctx, { perfil, tabelas: tabelasBase = tabelasPadrao, funcao = funcaoPadrao, hoje = D.hoje, imagens = new URL('./imagens', import.meta.url).pathname, gravar = false }) {
+export async function prepararContexto(ctx, { perfil, tabelas: tabelasBase = tabelasPadrao, funcao = funcaoPadrao, hoje = D.hoje, imagens = new URL('./imagens', import.meta.url).pathname, gravar = false, idioma = 'pt' }) {
   const tabelas = gravar ? Object.fromEntries(Object.entries(tabelasBase).map(([k, v]) => [k, [...v]])) : tabelasBase;
   let novos = 0;
   await ctx.clock.setFixedTime(new Date(hoje));
-  await ctx.addInitScript((telas) => {
+  await ctx.addInitScript(([telas, idioma]) => {
     for (const painel of ['org', 'merchant', 'organizer']) localStorage.setItem(`tours:${painel}`, JSON.stringify(telas));
-    localStorage.setItem('language', 'pt');
+    localStorage.setItem('language', idioma);
     localStorage.setItem('has_seen_tutorial', 'true');
     localStorage.setItem('app_banner_dismissed', String(Date.now()));
     localStorage.setItem('theme', 'light');
-  }, telas);
+  }, [telas, idioma]);
   // Quem está logado: uma sessão fictícia do Supabase, que não expira na data parada dos prints
   const pessoa = D.pessoas[perfil];
   if (pessoa) {

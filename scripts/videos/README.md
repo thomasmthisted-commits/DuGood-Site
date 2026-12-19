@@ -17,6 +17,24 @@ que importa, o cursor clicando, destaque e legenda, e abertura e fecho com a mar
 5. `npm run video:montar -- <id>` (`--rapido` para uma prévia em 15 quadros por segundo): gera a voz, os quadros do
    palco (`palco.html`, 1920 × 1080) e o MP4 em `saida/<id>/<id>.mp4`.
 
+## Em inglês e espanhol
+
+Cada episódio também sai em inglês e espanhol, com o painel no idioma (os dados fictícios ficam em português), a voz
+(`en-US-AvaNeural`, `es-MX-DaliaNeural`) e a legenda. Código em `idioma.mjs`.
+
+1. Tradução em `roteiros/en/<id>.mjs` e `roteiros/es/<id>.mjs`: na mesma ordem das cenas, só os textos (`fala`, `etapa`,
+   `lista`, `proximo`, `serie`, `titulo`, `subtitulo`). Nomes de tela e botão na fala são os do app
+   (`dugood/src/lib/translations.json`). Ao mudar uma fala em português, mude as duas traduções.
+2. O que o roteiro procura na tela (destaque, clique, `antes`, `rolar`, seletores com `has-text` ou `placeholder^=`) é
+   traduzido pelas traduções do app; se o texto traduzido não está na tela, vale o original (dado fictício). O que não
+   bate vai em `textos` da tradução: um texto (`'Faltam 5 passos': '5 steps left'`), o que se digita, ou um alvo inteiro
+   quando o texto traduzido aparece em dois lugares (`'Arrecadação': { seletor: 'text="Fundraising" >> nth=1' }`).
+3. `npm run video:capturar -- <id> --idioma=en`: no fim lista o que não achou e os cliques que caíram no menu; confira
+   com `conferir.mjs` (`saida/<id>-en/`).
+4. `npm run video:montar -- <id> --idioma=en`: o MP4, a versão para a web (`<id>-web.mp4`, crf 28), a capa (`<id>.webp`,
+   1280 × 720) e a duração (`duracao.txt`). No app: `public/tutoriais/en/<id>.mp4` e `.webp`, e a duração em
+   `src/lib/tutorialDurations.json`.
+
 ## Regras
 
 - Só o que o app faz de verdade (as mesmas regras do site e do Du das telas): ao mudar uma tela, refaça o vídeo dela.
